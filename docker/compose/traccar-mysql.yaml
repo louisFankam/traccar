@@ -33,6 +33,15 @@ services:
         &sessionVariables=sql_mode=''
       DATABASE_USER: traccar
       DATABASE_PASSWORD: traccar
+      WEB_URL: ${WEB_URL}
+      MAIL_SMTP_HOST: smtp.hostinger.com
+      MAIL_SMTP_PORT: "465"
+      MAIL_SMTP_SSL_ENABLE: "true"
+      MAIL_SMTP_USERNAME: support@soamtrack.com
+      MAIL_SMTP_PASSWORD: ${MAIL_SMTP_PASSWORD:?Set MAIL_SMTP_PASSWORD in docker/compose/.env}
+      MAIL_SMTP_FROM: support@soamtrack.com
+      MAIL_SMTP_FROM_NAME: SoamTrack
+      MAIL_SMTP_IGNORE_USER_CONFIG: "true"
     healthcheck:
       test: [ "CMD", "wget", "-q", "--spider", "http://localhost:8082/api/health" ]
       interval: 2m
