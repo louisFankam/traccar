@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IconButton, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
-import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
+import GpsFixedIcon from '@mui/icons-material/GpsFixedOutlined';
+import LocationSearchingIcon from '@mui/icons-material/LocationSearchingOutlined';
 import ReportFilter from './components/ReportFilter';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import ReportsMenu from './components/ReportsMenu';
-import ResizeHandle from './components/ResizeHandle';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import { useCatchCallback } from '../reactHelper';
 import MapView from '../map/core/MapView';
 import useReportStyles from './common/useReportStyles';
@@ -118,43 +117,40 @@ const CombinedReportPage = () => {
   };
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportCombined']}>
-      <div className={classes.container}>
+    <AppPage section="reports" title={t('reportCombined')}>
+      <div className={classes.page}>
+        <Panel padded>
+          <ReportFilter onShow={onShow} deviceType="multiple" loading={loading}>
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </Panel>
         {Boolean(items.length) && (
-          <>
-            <div className={classes.containerMap}>
-              <MapView>
-                <MapGeofence />
-                {items.map((item) => (
-                  <MapRouteCoordinates
-                    key={item.deviceId}
-                    name={devices[item.deviceId].name}
-                    coordinates={item.route}
-                    deviceId={item.deviceId}
-                  />
-                ))}
-                <MapMarkers markers={markers} />
-              </MapView>
-              <MapScale />
-              {selectedPosition ? (
-                <MapCamera
-                  latitude={selectedPosition.latitude}
-                  longitude={selectedPosition.longitude}
+          <Panel className={classes.map}>
+            <MapView>
+              <MapGeofence />
+              {items.map((item) => (
+                <MapRouteCoordinates
+                  key={item.deviceId}
+                  name={devices[item.deviceId].name}
+                  coordinates={item.route}
+                  deviceId={item.deviceId}
                 />
-              ) : (
-                <MapCamera coordinates={itemsCoordinates} />
-              )}
-            </div>
-            <ResizeHandle />
-          </>
+              ))}
+              <MapMarkers markers={markers} />
+            </MapView>
+            <MapScale />
+            {selectedPosition ? (
+              <MapCamera
+                latitude={selectedPosition.latitude}
+                longitude={selectedPosition.longitude}
+              />
+            ) : (
+              <MapCamera coordinates={itemsCoordinates} />
+            )}
+          </Panel>
         )}
-        <div className={classes.containerMain}>
-          <div className={classes.header}>
-            <ReportFilter onShow={onShow} deviceType="multiple" loading={loading}>
-              <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-            </ReportFilter>
-          </div>
-          <Table>
+        <Panel scroll className={classes.tablePanel}>
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -194,9 +190,9 @@ const CombinedReportPage = () => {
               )}
             </TableBody>
           </Table>
-        </div>
+        </Panel>
       </div>
-    </PageLayout>
+    </AppPage>
   );
 };
 

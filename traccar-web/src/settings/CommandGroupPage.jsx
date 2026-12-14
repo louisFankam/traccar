@@ -2,11 +2,6 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  Container,
   Button,
   FormControl,
   InputLabel,
@@ -16,19 +11,16 @@ import {
   Checkbox,
   TextField,
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import AppPage from '../ui/AppPage';
+import FormSection from '../ui/FormSection';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import SettingsMenu from './components/SettingsMenu';
 import { useCatch } from '../reactHelper';
-import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import { messagesActions } from '../store';
 
 const CommandDevicePage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { classes } = useSettingsStyles();
   const t = useTranslation();
 
   const { id } = useParams();
@@ -54,41 +46,36 @@ const CommandDevicePage = () => {
   });
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'deviceCommand']}>
-      <Container maxWidth="xs" className={classes.container}>
-        <Accordion defaultExpanded>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="subtitle1">{t('sharedRequired')}</Typography>
-          </AccordionSummary>
-          <AccordionDetails className={classes.details}>
-            <FormControl fullWidth>
-              <InputLabel>{t('sharedType')}</InputLabel>
-              <Select label={t('sharedType')} value="custom" disabled>
-                <MenuItem value="custom">{t('commandCustom')}</MenuItem>
-              </Select>
-            </FormControl>
-            <TextField
-              value={item.attributes.data}
-              onChange={(e) =>
-                setItem({ ...item, attributes: { ...item.attributes, data: e.target.value } })
+    <AppPage section="settings" title={t('deviceCommand')} back>
+      <div style={{ maxWidth: 640 }}>
+        <FormSection title={t('sharedRequired')}>
+          <FormControl fullWidth>
+            <InputLabel>{t('sharedType')}</InputLabel>
+            <Select label={t('sharedType')} value="custom" disabled>
+              <MenuItem value="custom">{t('commandCustom')}</MenuItem>
+            </Select>
+          </FormControl>
+          <TextField
+            value={item.attributes.data}
+            onChange={(e) =>
+              setItem({ ...item, attributes: { ...item.attributes, data: e.target.value } })
+            }
+            label={t('commandData')}
+          />
+          {textEnabled && (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={item.textChannel}
+                  onChange={(event) => setItem({ ...item, textChannel: event.target.checked })}
+                />
               }
-              label={t('commandData')}
+              label={t('commandSendSms')}
             />
-            {textEnabled && (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={item.textChannel}
-                    onChange={(event) => setItem({ ...item, textChannel: event.target.checked })}
-                  />
-                }
-                label={t('commandSendSms')}
-              />
-            )}
-          </AccordionDetails>
-        </Accordion>
-        <div className={classes.buttons}>
-          <Button type="button" color="primary" variant="outlined" onClick={() => navigate(-1)}>
+          )}
+        </FormSection>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <Button type="button" color="inherit" variant="outlined" onClick={() => navigate(-1)}>
             {t('sharedCancel')}
           </Button>
           <Button
@@ -101,8 +88,8 @@ const CommandDevicePage = () => {
             {t('commandSend')}
           </Button>
         </div>
-      </Container>
-    </PageLayout>
+      </div>
+    </AppPage>
   );
 };
 

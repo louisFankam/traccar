@@ -5,7 +5,8 @@ import MapPointCreate from '../map/draw/MapPointCreate';
 import PointsList from './PointsList';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { useAsyncTask } from '../reactHelper';
-import MapListLayout from '../common/components/MapListLayout';
+import MapScreen from '../ui/MapScreen';
+import AddButton from '../ui/AddButton';
 import { useRestriction } from '../common/util/permissions';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
@@ -28,16 +29,25 @@ const PointsPage = () => {
   );
 
   return (
-    <MapListLayout
+    <MapScreen
       title={t('sharedPoints')}
-      list={<PointsList items={items} onPointSelected={setSelectedPointId} onReload={reload} />}
+      locate
+      panel={
+        <PointsList
+          items={items}
+          selectedId={selectedPointId}
+          onPointSelected={setSelectedPointId}
+          onReload={reload}
+          toolbarExtra={<AddButton to="/settings/point" label={t('sharedAdd')} />}
+        />
+      }
     >
       <PoiMap key={reloadKey} />
       {!readonly && <MapPointCreate />}
       {selectedPoint && (
         <MapCamera latitude={selectedPoint.latitude} longitude={selectedPoint.longitude} />
       )}
-    </MapListLayout>
+    </MapScreen>
   );
 };
 

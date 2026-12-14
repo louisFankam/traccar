@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Table, TableRow, TableCell, TableHead, TableBody } from '@mui/material';
 import { formatTime } from '../common/util/formatter';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import ReportsMenu from './components/ReportsMenu';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import ReportFilter from './components/ReportFilter';
 import usePersistedState from '../common/util/usePersistedState';
 import ColumnSelect from './components/ColumnSelect';
@@ -64,35 +64,39 @@ const AuditPage = () => {
   };
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportAudit']}>
-      <div className={classes.header}>
-        <ReportFilter onShow={onShow} deviceType="none" loading={loading}>
-          <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-        </ReportFilter>
-      </div>
-      <Table>
-        <TableHead>
-          <TableRow>
-            {columns.map((key) => (
-              <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {!loading ? (
-            items.map((item) => (
-              <TableRow key={item.id}>
+    <AppPage section="reports" title={t('reportAudit')}>
+      <div className={classes.page}>
+        <Panel padded>
+          <ReportFilter onShow={onShow} deviceType="none" loading={loading}>
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </Panel>
+        <Panel scroll className={classes.tablePanel}>
+          <Table stickyHeader>
+            <TableHead>
+              <TableRow>
                 {columns.map((key) => (
-                  <TableCell key={key}>{formatValue(item, key)}</TableCell>
+                  <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
                 ))}
               </TableRow>
-            ))
-          ) : (
-            <TableShimmer columns={columns.length} />
-          )}
-        </TableBody>
-      </Table>
-    </PageLayout>
+            </TableHead>
+            <TableBody>
+              {!loading ? (
+                items.map((item) => (
+                  <TableRow key={item.id}>
+                    {columns.map((key) => (
+                      <TableCell key={key}>{formatValue(item, key)}</TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableShimmer columns={columns.length} />
+              )}
+            </TableBody>
+          </Table>
+        </Panel>
+      </div>
+    </AppPage>
   );
 };
 

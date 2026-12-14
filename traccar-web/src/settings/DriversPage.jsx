@@ -1,18 +1,16 @@
 import { useCallback, useReducer, useState } from 'react';
 import { Table, TableRow, TableCell, TableHead, TableBody } from '@mui/material';
+import AppPage from '../ui/AppPage';
+import AddButton from '../ui/AddButton';
+import Panel from '../ui/Panel';
+import RowActions from '../ui/RowActions';
+import SearchBox from '../ui/SearchBox';
 import { useAsyncTask, useScrollToLoad, pageSize } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import SettingsMenu from './components/SettingsMenu';
-import AddFab from './components/AddFab';
-import CollectionActions from './components/CollectionActions';
 import TableShimmer from '../common/components/TableShimmer';
-import SearchHeader from './components/SearchHeader';
-import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
 const DriversPage = () => {
-  const { classes } = useSettingsStyles();
   const t = useTranslation();
 
   const [reloadKey, reload] = useReducer((k) => k + 1, 0);
@@ -46,38 +44,43 @@ const DriversPage = () => {
   );
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'sharedDrivers']}>
-      <SearchHeader keyword={searchKeyword} setKeyword={setSearchKeyword} />
-      <Table className={classes.table}>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('sharedName')}</TableCell>
-            <TableCell>{t('deviceIdentifier')}</TableCell>
-            <TableCell className={classes.columnAction} />
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items.map((item) => (
-            <TableRow key={item.id}>
-              <TableCell>{item.name}</TableCell>
-              <TableCell>{item.uniqueId}</TableCell>
-              <TableCell className={classes.columnAction} padding="none">
-                <CollectionActions
-                  itemId={item.id}
-                  editPath="/settings/driver"
-                  endpoint="drivers"
-                  onReload={reload}
-                />
-              </TableCell>
+    <AppPage
+      section="settings"
+      title={t('sharedDrivers')}
+      actions={<AddButton to="/settings/driver" />}
+    >
+      <SearchBox keyword={searchKeyword} setKeyword={setSearchKeyword} />
+      <Panel scroll sx={{ mt: 2 }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('sharedName')}</TableCell>
+              <TableCell>{t('deviceIdentifier')}</TableCell>
+              <TableCell sx={{ width: '1%' }} />
             </TableRow>
-          ))}
-          {hasMore && (
-            <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={3} endAction />
-          )}
-        </TableBody>
-      </Table>
-      <AddFab editPath="/settings/driver" />
-    </PageLayout>
+          </TableHead>
+          <TableBody>
+            {items.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell>{item.name}</TableCell>
+                <TableCell>{item.uniqueId}</TableCell>
+                <TableCell padding="none" sx={{ pr: 1 }}>
+                  <RowActions
+                    itemId={item.id}
+                    editPath="/settings/driver"
+                    endpoint="drivers"
+                    onReload={reload}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+            {hasMore && (
+              <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={3} endAction />
+            )}
+          </TableBody>
+        </Table>
+      </Panel>
+    </AppPage>
   );
 };
 

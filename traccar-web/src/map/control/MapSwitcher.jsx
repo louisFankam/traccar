@@ -9,11 +9,13 @@ import {
   Switch,
   Divider,
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 import { createRoot } from 'react-dom/client';
 import LayersIcon from '@mui/icons-material/Layers';
 import TuneIcon from '@mui/icons-material/Tune';
 import { map } from '../core/MapView';
+import MapControlStyles from './MapControlStyles';
 import usePersistedState from '../../common/util/usePersistedState';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 
@@ -46,7 +48,6 @@ const useStyles = makeStyles()(() => ({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      color: '#333',
     },
   },
 }));
@@ -102,54 +103,60 @@ const MapSwitcher = ({ styles, selectedId, onSelect }) => {
   }, [theme.direction, classes.button, cx]);
 
   return (
-    <Menu
-      anchorEl={anchorEl}
-      open={Boolean(anchorEl)}
-      onClose={() => setAnchorEl(null)}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-      transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-    >
-      {styles.map((style) => (
+    <>
+      <MapControlStyles />
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        {styles.map((style) => (
+          <MenuItem
+            key={style.id}
+            selected={style.id === selectedId}
+            sx={{
+              '&.Mui-selected': { backgroundColor: (t) => alpha(t.palette.accent.main, 0.16) },
+            }}
+            onClick={() => {
+              onSelect(style.id);
+              setAnchorEl(null);
+            }}
+          >
+            {style.title}
+          </MenuItem>
+        ))}
+        {titles.length > 0 && <Divider />}
+        {titles.map((title) => (
+          <MenuItem
+            key={title}
+            onClick={() =>
+              setHidden((previous) =>
+                previous.includes(title)
+                  ? previous.filter((value) => value !== title)
+                  : [...previous, title],
+              )
+            }
+          >
+            <ListItemText>{title}</ListItemText>
+            <Switch edge="end" size="small" checked={!hidden.includes(title)} onChange={() => {}} />
+          </MenuItem>
+        ))}
+        <Divider />
         <MenuItem
-          key={style.id}
-          selected={style.id === selectedId}
           onClick={() => {
-            onSelect(style.id);
             setAnchorEl(null);
+            navigate('/settings/preferences');
           }}
         >
-          {style.title}
+          <ListItemIcon>
+            <TuneIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>{t('sharedPreferences')}</ListItemText>
         </MenuItem>
-      ))}
-      {titles.length > 0 && <Divider />}
-      {titles.map((title) => (
-        <MenuItem
-          key={title}
-          onClick={() =>
-            setHidden((previous) =>
-              previous.includes(title)
-                ? previous.filter((value) => value !== title)
-                : [...previous, title],
-            )
-          }
-        >
-          <ListItemText>{title}</ListItemText>
-          <Switch edge="end" size="small" checked={!hidden.includes(title)} onChange={() => {}} />
-        </MenuItem>
-      ))}
-      <Divider />
-      <MenuItem
-        onClick={() => {
-          setAnchorEl(null);
-          navigate('/settings/preferences');
-        }}
-      >
-        <ListItemIcon>
-          <TuneIcon fontSize="small" />
-        </ListItemIcon>
-        <ListItemText>{t('sharedPreferences')}</ListItemText>
-      </MenuItem>
-    </Menu>
+      </Menu>
+    </>
   );
 };
 

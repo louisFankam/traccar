@@ -1,30 +1,17 @@
-import { Fragment } from 'react';
+import { useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { makeStyles } from 'tss-react/mui';
-import { Divider, List, ListItemButton, ListItemText } from '@mui/material';
-
 import { geofencesActions } from '../store';
-import CollectionActions from '../settings/components/CollectionActions';
 import { useCatchCallback } from '../reactHelper';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import { useRestriction } from '../common/util/permissions';
+import PanelList from '../ui/PanelList';
 
-const useStyles = makeStyles()(() => ({
-  list: {
-    flexGrow: 1,
-    overflow: 'auto',
-  },
-  icon: {
-    width: '25px',
-    height: '25px',
-    filter: 'brightness(0) invert(1)',
-  },
-}));
-
-const GeofencesList = ({ onGeofenceSelected }) => {
-  const { classes } = useStyles();
+const GeofencesList = ({ selectedId, onGeofenceSelected, toolbarExtra }) => {
   const dispatch = useDispatch();
+  const readonly = useRestriction('readonly');
 
-  const items = useSelector((state) => state.geofences.items);
+  const geofences = useSelector((state) => state.geofences.items);
+  const items = useMemo(() => Object.values(geofences), [geofences]);
 
   const refreshGeofences = useCatchCallback(async () => {
     const response = await fetchOrThrow('api/geofences');
@@ -32,22 +19,16 @@ const GeofencesList = ({ onGeofenceSelected }) => {
   }, [dispatch]);
 
   return (
-    <List className={classes.list}>
-      {Object.values(items).map((item, index, list) => (
-        <Fragment key={item.id}>
-          <ListItemButton key={item.id} onClick={() => onGeofenceSelected(item.id)}>
-            <ListItemText primary={item.name} />
-            <CollectionActions
-              itemId={item.id}
-              editPath="/settings/geofence"
-              endpoint="geofences"
-              onReload={refreshGeofences}
-            />
-          </ListItemButton>
-          {index < list.length - 1 ? <Divider /> : null}
-        </Fragment>
-      ))}
-    </List>
+    <PanelList
+      items={items}
+      selectedId={selectedId}
+      onSelect={onGeofenceSelected}
+      toolbarExtra={toolbarExtra}
+      editPath="/settings/geofence"
+      endpoint="geofences"
+      onReload={refreshGeofences}
+      readonly={readonly}
+    />
   );
 };
 

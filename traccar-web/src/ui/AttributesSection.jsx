@@ -6,37 +6,30 @@ import {
   OutlinedInput,
   FormControl,
   FormControlLabel,
-  Grid,
   IconButton,
   InputAdornment,
   InputLabel,
-  Accordion,
-  AccordionSummary,
-  Typography,
-  AccordionDetails,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import AddIcon from '@mui/icons-material/Add';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import AddAttributeDialog from './AddAttributeDialog';
-import { useTranslation } from '../../common/components/LocalizationProvider';
-import useAttributeUnits from '../../common/util/useAttributeUnits';
+import FormSection from './FormSection';
+import { useTranslation } from '../common/components/LocalizationProvider';
+import useAttributeUnits from '../common/util/useAttributeUnits';
 import {
   attributeFromRaw,
   attributeToRaw,
   attributeUnitString,
-} from '../../common/util/attributeUnits';
-import useFeatures from '../../common/util/useFeatures';
-import useSettingsStyles from '../common/useSettingsStyles';
+} from '../common/util/attributeUnits';
+import useFeatures from '../common/util/useFeatures';
 
-const EditAttributesAccordion = ({
+const AttributesSection = ({
   attribute,
   attributes,
   setAttributes,
   definitions,
   focusAttribute,
 }) => {
-  const { classes } = useSettingsStyles();
   const t = useTranslation();
 
   const features = useFeatures();
@@ -140,70 +133,61 @@ const EditAttributesAccordion = ({
   return features.disableAttributes ? (
     ''
   ) : (
-    <Accordion defaultExpanded={!!attribute}>
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography variant="subtitle1">{t('sharedAttributes')}</Typography>
-      </AccordionSummary>
-      <AccordionDetails className={classes.details}>
-        {convertToList(attributes).map(({ key, value, type, dataType }) => {
-          if (type === 'boolean') {
-            return (
-              <Grid container direction="row" justifyContent="space-between" key={key}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={value}
-                      onChange={(e) => updateAttribute(key, e.target.checked)}
-                    />
-                  }
-                  label={getAttributeName(key, dataType)}
-                />
-                <IconButton
-                  size="small"
-                  className={classes.removeButton}
-                  onClick={() => deleteAttribute(key)}
-                >
-                  <CloseIcon fontSize="small" />
-                </IconButton>
-              </Grid>
-            );
-          }
+    <FormSection title={t('sharedAttributes')} collapsible defaultOpen={!!attribute}>
+      {convertToList(attributes).map(({ key, value, type, dataType }) => {
+        if (type === 'boolean') {
           return (
-            <FormControl key={key}>
-              <InputLabel>{getAttributeName(key, dataType)}</InputLabel>
-              <OutlinedInput
-                label={getAttributeName(key, dataType)}
-                type={type === 'number' ? 'number' : 'text'}
-                value={getDisplayValue(value, dataType)}
-                onChange={(e) => updateAttribute(key, e.target.value, type, dataType)}
-                autoFocus={focusAttribute === key}
-                endAdornment={
-                  <InputAdornment position="end">
-                    <IconButton size="small" edge="end" onClick={() => deleteAttribute(key)}>
-                      <CloseIcon fontSize="small" />
-                    </IconButton>
-                  </InputAdornment>
+            <div key={key} style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={value}
+                    onChange={(e) => updateAttribute(key, e.target.checked)}
+                  />
                 }
+                label={getAttributeName(key, dataType)}
               />
-            </FormControl>
+              <IconButton size="small" onClick={() => deleteAttribute(key)}>
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            </div>
           );
-        })}
-        <Button
-          variant="outlined"
-          color="primary"
-          onClick={() => setAddDialogShown(true)}
-          startIcon={<AddIcon />}
-        >
-          {t('sharedAdd')}
-        </Button>
-        <AddAttributeDialog
-          open={addDialogShown}
-          onResult={handleAddResult}
-          definitions={definitions}
-        />
-      </AccordionDetails>
-    </Accordion>
+        }
+        return (
+          <FormControl key={key}>
+            <InputLabel>{getAttributeName(key, dataType)}</InputLabel>
+            <OutlinedInput
+              label={getAttributeName(key, dataType)}
+              type={type === 'number' ? 'number' : 'text'}
+              value={getDisplayValue(value, dataType)}
+              onChange={(e) => updateAttribute(key, e.target.value, type, dataType)}
+              autoFocus={focusAttribute === key}
+              endAdornment={
+                <InputAdornment position="end">
+                  <IconButton size="small" edge="end" onClick={() => deleteAttribute(key)}>
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              }
+            />
+          </FormControl>
+        );
+      })}
+      <Button
+        variant="outlined"
+        color="primary"
+        onClick={() => setAddDialogShown(true)}
+        startIcon={<AddIcon />}
+      >
+        {t('sharedAdd')}
+      </Button>
+      <AddAttributeDialog
+        open={addDialogShown}
+        onResult={handleAddResult}
+        definitions={definitions}
+      />
+    </FormSection>
   );
 };
 
-export default EditAttributesAccordion;
+export default AttributesSection;

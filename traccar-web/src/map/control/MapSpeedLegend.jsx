@@ -12,10 +12,27 @@ const gradientStops = Array.from({ length: 10 }, (_, i) => {
   return `rgb(${r}, ${g}, ${b})`;
 }).join(', ');
 
-const useStyles = makeStyles()(() => ({
+const useStyles = makeStyles()((theme) => ({
+  legend: {
+    '&&': {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: theme.spacing(0.5),
+      minWidth: 120,
+      padding: theme.spacing(1, 1.5),
+      borderRadius: 12,
+      border: `1px solid ${theme.palette.divider}`,
+      backgroundColor: theme.palette.background.paper,
+      boxShadow: `0 6px 18px rgba(0, 0, 0, ${theme.palette.mode === 'dark' ? 0.4 : 0.1})`,
+      color: theme.palette.text.secondary,
+      fontSize: '0.75rem',
+      lineHeight: 1.3,
+    },
+  },
   colorBar: {
     background: `linear-gradient(to right, ${gradientStops})`,
-    height: 10,
+    height: 8,
+    borderRadius: 4,
   },
 }));
 
@@ -23,7 +40,7 @@ const MapSpeedLegend = ({ positions }) => {
   const theme = useTheme();
   const t = useTranslation();
   const speedUnit = useAttributePreference('speedUnit');
-  const { classes } = useStyles();
+  const { classes, cx } = useStyles();
 
   useEffect(() => {
     if (!positions.length) return undefined;
@@ -35,7 +52,7 @@ const MapSpeedLegend = ({ positions }) => {
     const control = {
       onAdd: () => {
         container = document.createElement('div');
-        container.className = 'maplibregl-ctrl maplibregl-ctrl-scale';
+        container.className = cx('maplibregl-ctrl', classes.legend);
         const colorBar = document.createElement('div');
         colorBar.className = classes.colorBar;
         const label = document.createElement('span');
@@ -50,7 +67,7 @@ const MapSpeedLegend = ({ positions }) => {
     };
     map.addControl(control, theme.direction === 'rtl' ? 'bottom-right' : 'bottom-left');
     return () => map.removeControl(control);
-  }, [positions, speedUnit, t, theme.direction, classes.colorBar]);
+  }, [positions, speedUnit, t, theme.direction, classes.colorBar, classes.legend, cx]);
 
   return null;
 };

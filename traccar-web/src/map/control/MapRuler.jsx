@@ -16,11 +16,6 @@ const useStyles = makeStyles()(() => ({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      color: '#333',
-    },
-    '&.active': {
-      backgroundColor: '#e6e6e6',
-      borderRadius: 'inherit',
     },
   },
 }));

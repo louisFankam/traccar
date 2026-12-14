@@ -1,26 +1,15 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  TextField,
-  FormControlLabel,
-  Checkbox,
-} from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import EditItemView from './components/EditItemView';
-import EditAttributesAccordion from './components/EditAttributesAccordion';
+import { TextField, FormControlLabel, Checkbox } from '@mui/material';
+import EditPage from '../ui/EditPage';
+import FormSection from '../ui/FormSection';
+import AttributesSection from '../ui/AttributesSection';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import useGeofenceAttributes from '../common/attributes/useGeofenceAttributes';
-import SettingsMenu from './components/SettingsMenu';
 import SelectField from '../common/components/SelectField';
 import { geofencesActions } from '../store';
-import useSettingsStyles from './common/useSettingsStyles';
 
 const GeofencePage = () => {
-  const { classes } = useSettingsStyles();
   const dispatch = useDispatch();
   const t = useTranslation();
 
@@ -35,69 +24,58 @@ const GeofencePage = () => {
   const validate = () => item && item.name;
 
   return (
-    <EditItemView
+    <EditPage
       endpoint="geofences"
       item={item}
       setItem={setItem}
       validate={validate}
       onItemSaved={onItemSaved}
-      menu={<SettingsMenu />}
-      breadcrumbs={['settingsTitle', 'sharedGeofence']}
+      title={t('sharedGeofence')}
     >
       {item && (
         <>
-          <Accordion defaultExpanded>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="subtitle1">{t('sharedRequired')}</Typography>
-            </AccordionSummary>
-            <AccordionDetails className={classes.details}>
-              <TextField
-                value={item.name || ''}
-                onChange={(event) => setItem({ ...item, name: event.target.value })}
-                label={t('sharedName')}
-              />
-            </AccordionDetails>
-          </Accordion>
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="subtitle1">{t('sharedExtra')}</Typography>
-            </AccordionSummary>
-            <AccordionDetails className={classes.details}>
-              <TextField
-                value={item.description || ''}
-                onChange={(event) => setItem({ ...item, description: event.target.value })}
-                label={t('sharedDescription')}
-              />
-              <SelectField
-                value={item.calendarId}
-                onChange={(event) => setItem({ ...item, calendarId: Number(event.target.value) })}
-                endpoint="api/calendars"
-                label={t('sharedCalendar')}
-              />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={item.attributes.hide}
-                    onChange={(e) =>
-                      setItem({
-                        ...item,
-                        attributes: { ...item.attributes, hide: e.target.checked },
-                      })
-                    }
-                  />
-                }
-                label={t('sharedFilterMap')}
-              />
-            </AccordionDetails>
-          </Accordion>
-          <EditAttributesAccordion
+          <FormSection title={t('sharedRequired')}>
+            <TextField
+              value={item.name || ''}
+              onChange={(event) => setItem({ ...item, name: event.target.value })}
+              label={t('sharedName')}
+            />
+          </FormSection>
+          <FormSection title={t('sharedExtra')} collapsible defaultOpen={false}>
+            <TextField
+              value={item.description || ''}
+              onChange={(event) => setItem({ ...item, description: event.target.value })}
+              label={t('sharedDescription')}
+            />
+            <SelectField
+              value={item.calendarId}
+              onChange={(event) => setItem({ ...item, calendarId: Number(event.target.value) })}
+              endpoint="api/calendars"
+              label={t('sharedCalendar')}
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={!!item.attributes.hide}
+                  onChange={(e) =>
+                    setItem({
+                      ...item,
+                      attributes: { ...item.attributes, hide: e.target.checked },
+                    })
+                  }
+                />
+              }
+              label={t('sharedFilterMap')}
+            />
+          </FormSection>
+          <AttributesSection
             attributes={item.attributes}
             setAttributes={(attributes) => setItem({ ...item, attributes })}
             definitions={geofenceAttributes}
           />
         </>
       )}
-    </EditItemView>
+    </EditPage>
   );
 };
 

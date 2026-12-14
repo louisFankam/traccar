@@ -1,23 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  ButtonGroup,
   FormControl,
   IconButton,
   InputAdornment,
   InputLabel,
+  Menu,
   Select,
   MenuItem,
   Button,
   TextField,
-  Typography,
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import { useTranslation } from '../../common/components/LocalizationProvider';
 import useReportStyles from '../common/useReportStyles';
-import SplitButton from '../../common/components/SplitButton';
 import SelectField from '../../common/components/SelectField';
 import { useRestriction } from '../../common/util/permissions';
 import { deviceEquality } from '../../common/util/deviceEquality';
@@ -81,6 +82,8 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
       : (searchParams.has('period') ? null : savedRange) || getPeriodRange(period),
   );
   const [selectedOption, setSelectedOption] = useState('json');
+  const [menuAnchorEl, setMenuAnchorEl] = useState(null);
+  const groupRef = useRef(null);
 
   const [description, setDescription] = useState();
   const [calendarId, setCalendarId] = useState();
@@ -242,8 +245,8 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
       )}
       {selectedOption !== 'schedule' ? (
         <>
-          <div className={classes.filterItem} style={{ flexBasis: 220 }}>
-            <FormControl fullWidth>
+          <div className={classes.filterPeriod}>
+            <FormControl fullWidth size="small">
               <InputLabel shrink>{t('reportPeriod')}</InputLabel>
               <Select
                 label={t('reportPeriod')}
@@ -333,31 +336,50 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
         </>
       )}
       {children}
-      <div className={classes.filterItem}>
-        {Object.keys(options).length === 1 ? (
+      <div className={classes.filterActions}>
+        <ButtonGroup
+          variant="contained"
+          disableElevation
+          className={classes.filterAction}
+          ref={groupRef}
+        >
           <Button
-            fullWidth
-            variant="outlined"
-            color="secondary"
+            className={classes.filterAction}
             disabled={disabled}
-            onClick={onClick}
+            onClick={() => onClick(selectedOption)}
           >
-            <Typography variant="button" noWrap>
-              {t(loading ? 'sharedLoading' : 'reportShow')}
-            </Typography>
+            {selectedOption === 'json' && loading ? t('sharedLoading') : options[selectedOption]}
           </Button>
-        ) : (
-          <SplitButton
-            fullWidth
-            variant="outlined"
-            color="secondary"
-            disabled={disabled}
-            onClick={onClick}
-            selected={selectedOption}
-            setSelected={onSelected}
-            options={options}
-          />
-        )}
+          {Object.keys(options).length > 1 && (
+            <Button
+              size="small"
+              aria-label={t('sharedExtra')}
+              onClick={() => setMenuAnchorEl(groupRef.current)}
+            >
+              <ArrowDropDownIcon />
+            </Button>
+          )}
+        </ButtonGroup>
+        <Menu
+          open={!!menuAnchorEl}
+          anchorEl={menuAnchorEl}
+          onClose={() => setMenuAnchorEl(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        >
+          {Object.entries(options).map(([key, value]) => (
+            <MenuItem
+              key={key}
+              selected={key === selectedOption}
+              onClick={() => {
+                setMenuAnchorEl(null);
+                onSelected(key);
+              }}
+            >
+              {value}
+            </MenuItem>
+          ))}
+        </Menu>
       </div>
     </div>
   );

@@ -7,27 +7,24 @@ import {
   TableHead,
   TableBody,
   Switch,
-  TableFooter,
   FormControlLabel,
 } from '@mui/material';
-import LoginIcon from '@mui/icons-material/Login';
-import LinkIcon from '@mui/icons-material/Link';
+import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined';
+import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
 import { useCatch, useAsyncTask, useScrollToLoad, pageSize } from '../reactHelper';
 import { formatBoolean, formatTime } from '../common/util/formatter';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import SettingsMenu from './components/SettingsMenu';
-import AddFab from './components/AddFab';
-import CollectionActions from './components/CollectionActions';
 import TableShimmer from '../common/components/TableShimmer';
 import { useManager } from '../common/util/permissions';
-import SearchHeader from './components/SearchHeader';
-import useSettingsStyles from './common/useSettingsStyles';
+import AppPage from '../ui/AppPage';
+import AddButton from '../ui/AddButton';
+import Panel from '../ui/Panel';
+import RowActions from '../ui/RowActions';
+import SearchBox from '../ui/SearchBox';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import UserDevicesValue from './components/UserDevicesValue';
 
 const UsersPage = () => {
-  const { classes } = useSettingsStyles();
   const navigate = useNavigate();
   const t = useTranslation();
 
@@ -47,14 +44,14 @@ const UsersPage = () => {
   const actionLogin = {
     key: 'login',
     title: t('loginLogin'),
-    icon: <LoginIcon fontSize="small" />,
+    icon: <LoginOutlinedIcon fontSize="small" />,
     handler: handleLogin,
   };
 
   const actionConnections = {
     key: 'connections',
     title: t('sharedConnections'),
-    icon: <LinkIcon fontSize="small" />,
+    icon: <LinkOutlinedIcon fontSize="small" />,
     handler: (userId) => navigate(`/settings/user/${userId}/connections`),
   };
 
@@ -83,69 +80,72 @@ const UsersPage = () => {
     [reloadKey, loadItems],
   );
 
+  const secondary = { display: { xs: 'none', md: 'table-cell' } };
+
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'settingsUsers']}>
-      <SearchHeader keyword={searchKeyword} setKeyword={setSearchKeyword} />
-      <Table className={classes.table}>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('sharedName')}</TableCell>
-            <TableCell>{t('userEmail')}</TableCell>
-            <TableCell>{t('userAdmin')}</TableCell>
-            <TableCell>{t('sharedDisabled')}</TableCell>
-            <TableCell>{t('userExpirationTime')}</TableCell>
-            <TableCell>{t('deviceTitle')}</TableCell>
-            <TableCell className={classes.columnAction} />
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items
-            .filter((u) => temporary || !u.temporary)
-            .map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>{item.name}</TableCell>
-                <TableCell>{item.email}</TableCell>
-                <TableCell>{formatBoolean(item.administrator, t)}</TableCell>
-                <TableCell>{formatBoolean(item.disabled, t)}</TableCell>
-                <TableCell>{formatTime(item.expirationTime, 'date')}</TableCell>
-                <TableCell>
-                  <UserDevicesValue userId={item.id} />
-                </TableCell>
-                <TableCell className={classes.columnAction} padding="none">
-                  <CollectionActions
-                    itemId={item.id}
-                    editPath="/settings/user"
-                    endpoint="users"
-                    onReload={reload}
-                    customActions={manager ? [actionLogin, actionConnections] : [actionConnections]}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          {hasMore && (
-            <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={7} endAction />
-          )}
-        </TableBody>
-        <TableFooter>
-          <TableRow>
-            <TableCell colSpan={7} align="right">
-              <FormControlLabel
-                control={
-                  <Switch
-                    value={temporary}
-                    onChange={(e) => setTemporary(e.target.checked)}
-                    size="small"
-                  />
-                }
-                label={t('userTemporary')}
-                labelPlacement="start"
-              />
-            </TableCell>
-          </TableRow>
-        </TableFooter>
-      </Table>
-      <AddFab editPath="/settings/user" />
-    </PageLayout>
+    <AppPage
+      section="settings"
+      title={t('settingsUsers')}
+      actions={<AddButton to="/settings/user" />}
+    >
+      <SearchBox keyword={searchKeyword} setKeyword={setSearchKeyword} />
+      <Panel scroll sx={{ mt: 2 }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('sharedName')}</TableCell>
+              <TableCell>{t('userEmail')}</TableCell>
+              <TableCell sx={secondary}>{t('userAdmin')}</TableCell>
+              <TableCell sx={secondary}>{t('sharedDisabled')}</TableCell>
+              <TableCell sx={secondary}>{t('userExpirationTime')}</TableCell>
+              <TableCell sx={secondary}>{t('deviceTitle')}</TableCell>
+              <TableCell sx={{ width: '1%' }} />
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {items
+              .filter((u) => temporary || !u.temporary)
+              .map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>{item.name}</TableCell>
+                  <TableCell>{item.email}</TableCell>
+                  <TableCell sx={secondary}>{formatBoolean(item.administrator, t)}</TableCell>
+                  <TableCell sx={secondary}>{formatBoolean(item.disabled, t)}</TableCell>
+                  <TableCell sx={secondary}>{formatTime(item.expirationTime, 'date')}</TableCell>
+                  <TableCell sx={secondary}>
+                    <UserDevicesValue userId={item.id} />
+                  </TableCell>
+                  <TableCell padding="none" sx={{ pr: 1 }}>
+                    <RowActions
+                      itemId={item.id}
+                      editPath="/settings/user"
+                      endpoint="users"
+                      onReload={reload}
+                      customActions={
+                        manager ? [actionLogin, actionConnections] : [actionConnections]
+                      }
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            {hasMore && (
+              <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={7} endAction />
+            )}
+          </TableBody>
+        </Table>
+      </Panel>
+      <FormControlLabel
+        sx={{ mt: 1, ml: 0 }}
+        control={
+          <Switch
+            checked={temporary}
+            onChange={(e) => setTemporary(e.target.checked)}
+            size="small"
+          />
+        }
+        label={t('userTemporary')}
+      />
+    </AppPage>
   );
 };
 

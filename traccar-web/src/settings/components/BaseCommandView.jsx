@@ -89,7 +89,6 @@ const BaseCommandView = ({
   return (
     <>
       <Autocomplete
-        size="small"
         options={options}
         groupBy={
           includeSaved

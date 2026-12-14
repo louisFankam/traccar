@@ -14,7 +14,7 @@ import {
 
 import { createFilterOptions } from '@mui/material/useAutocomplete';
 import { makeStyles } from 'tss-react/mui';
-import { useTranslation } from '../../common/components/LocalizationProvider';
+import { useTranslation } from '../common/components/LocalizationProvider';
 
 const useStyles = makeStyles()((theme) => ({
   details: {

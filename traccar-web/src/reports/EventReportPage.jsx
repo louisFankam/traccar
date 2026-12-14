@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Table, TableHead, TableRow, TableCell, TableBody, IconButton } from '@mui/material';
-import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
+import GpsFixedIcon from '@mui/icons-material/GpsFixedOutlined';
+import LocationSearchingIcon from '@mui/icons-material/LocationSearchingOutlined';
 import { useSelector } from 'react-redux';
 import { formatAddress, formatTime } from '../common/util/formatter';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
 import { prefixString, unprefixString } from '../common/util/stringUtils';
 import { useTranslation, useTranslationKeys } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import ReportsMenu from './components/ReportsMenu';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import usePersistedState from '../common/util/usePersistedState';
 import ColumnSelect from './components/ColumnSelect';
-import ResizeHandle from './components/ResizeHandle';
 import { useCatch, useCatchCallback, useAsyncTask } from '../reactHelper';
 import useReportStyles from './common/useReportStyles';
 import TableShimmer from '../common/components/TableShimmer';
@@ -221,80 +220,75 @@ const EventReportPage = () => {
   };
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportEvents']}>
-      <div className={classes.container}>
-        {selectedItem && (
-          <>
-            <div className={classes.containerMap}>
-              <MapView>
-                <MapGeofence />
-                {position && selectedItem && (
-                  <MapMarkers
-                    markers={[
-                      {
-                        latitude: position.latitude,
-                        longitude: position.longitude,
-                        image: eventIconKey(selectedItem.type),
-                        title: formatTime(position.fixTime, 'seconds'),
-                      },
-                    ]}
-                    showTitles
-                  />
-                )}
-              </MapView>
-              <MapScale />
-              {position && (
-                <MapCamera latitude={position.latitude} longitude={position.longitude} />
-              )}
+    <AppPage section="reports" title={t('reportEvents')}>
+      <div className={classes.page}>
+        <Panel padded>
+          <ReportFilter
+            onShow={onShow}
+            onExport={onExport}
+            onSchedule={onSchedule}
+            deviceType="multiple"
+            loading={loading}
+            formats={['xlsx', 'pdf']}
+          >
+            <div className={classes.filterItem}>
+              <SelectField
+                multiple
+                singleLine
+                data={allEventTypes}
+                value={eventTypes}
+                allValue="allEvents"
+                titleGetter={(it) => t(it.label)}
+                onChange={(e) =>
+                  updateReportParams(searchParams, setSearchParams, 'eventType', e.target.value)
+                }
+                label={t('reportEventTypes')}
+                fullWidth
+              />
             </div>
-            <ResizeHandle />
-          </>
-        )}
-        <div className={classes.containerMain}>
-          <div className={classes.header}>
-            <ReportFilter
-              onShow={onShow}
-              onExport={onExport}
-              onSchedule={onSchedule}
-              deviceType="multiple"
-              loading={loading}
-              formats={['xlsx', 'pdf']}
-            >
+            {eventTypes[0] !== 'allEvents' && eventTypes.includes('alarm') && (
               <div className={classes.filterItem}>
                 <SelectField
                   multiple
                   singleLine
-                  data={allEventTypes}
-                  value={eventTypes}
-                  allValue="allEvents"
-                  titleGetter={(it) => t(it.label)}
+                  value={alarmTypes}
                   onChange={(e) =>
-                    updateReportParams(searchParams, setSearchParams, 'eventType', e.target.value)
+                    updateReportParams(searchParams, setSearchParams, 'alarmType', e.target.value)
                   }
-                  label={t('reportEventTypes')}
+                  data={alarms}
+                  keyGetter={(it) => it.key}
+                  label={t('sharedAlarms')}
                   fullWidth
                 />
               </div>
-              {eventTypes[0] !== 'allEvents' && eventTypes.includes('alarm') && (
-                <div className={classes.filterItem}>
-                  <SelectField
-                    multiple
-                    singleLine
-                    value={alarmTypes}
-                    onChange={(e) =>
-                      updateReportParams(searchParams, setSearchParams, 'alarmType', e.target.value)
-                    }
-                    data={alarms}
-                    keyGetter={(it) => it.key}
-                    label={t('sharedAlarms')}
-                    fullWidth
-                  />
-                </div>
+            )}
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </Panel>
+        {selectedItem && (
+          <Panel className={classes.map}>
+            <MapView>
+              <MapGeofence />
+              {position && selectedItem && (
+                <MapMarkers
+                  markers={[
+                    {
+                      latitude: position.latitude,
+                      longitude: position.longitude,
+                      image: eventIconKey(selectedItem.type),
+                      title: formatTime(position.fixTime, 'seconds'),
+                    },
+                  ]}
+                  showTitles
+                />
               )}
-              <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-            </ReportFilter>
-          </div>
-          <Table>
+            </MapView>
+            <MapScale />
+            {position && <MapCamera latitude={position.latitude} longitude={position.longitude} />}
+          </Panel>
+        )}
+        <Panel scroll className={classes.tablePanel}>
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -332,9 +326,9 @@ const EventReportPage = () => {
               )}
             </TableBody>
           </Table>
-        </div>
+        </Panel>
       </div>
-    </PageLayout>
+    </AppPage>
   );
 };
 

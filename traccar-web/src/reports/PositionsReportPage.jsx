@@ -1,15 +1,14 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { IconButton, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
-import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
+import GpsFixedIcon from '@mui/icons-material/GpsFixedOutlined';
+import LocationSearchingIcon from '@mui/icons-material/LocationSearchingOutlined';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import ReportsMenu from './components/ReportsMenu';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import PositionValue from '../common/components/PositionValue';
 import ColumnSelect from './components/ColumnSelect';
-import ResizeHandle from './components/ResizeHandle';
 import usePositionAttributes from '../common/attributes/usePositionAttributes';
 import { useCatch, useCatchCallback } from '../reactHelper';
 import MapView from '../map/core/MapView';
@@ -23,7 +22,7 @@ import MapGeofence from '../map/MapGeofence';
 import scheduleReport from './common/scheduleReport';
 import MapScale from '../map/MapScale';
 import { useRestriction } from '../common/util/permissions';
-import CollectionActions from '../settings/components/CollectionActions';
+import RowActions from '../ui/RowActions';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import SelectField from '../common/components/SelectField';
 
@@ -118,62 +117,59 @@ const PositionsReportPage = () => {
   });
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportPositions']}>
-      <div className={classes.container}>
-        {selectedItem && (
-          <>
-            <div className={classes.containerMap}>
-              <MapView>
-                <MapGeofence />
-                {[...new Set(items.map((it) => it.deviceId))].map((deviceId) => {
-                  const positions = items.filter((position) => position.deviceId === deviceId);
-                  return (
-                    <Fragment key={deviceId}>
-                      <MapRoutePath positions={positions} />
-                      <MapRoutePoints positions={positions} onClick={onMapPointClick} />
-                    </Fragment>
-                  );
-                })}
-                <MapPositionMarkers positions={[selectedItem]} titleField="fixTime" />
-              </MapView>
-              <MapScale />
-              <MapCamera positions={items} />
-            </div>
-            <ResizeHandle />
-          </>
-        )}
-        <div className={classes.containerMain}>
-          <div className={classes.header}>
-            <ReportFilter
-              onShow={onShow}
-              onExport={onExport}
-              onSchedule={onSchedule}
-              deviceType="single"
-              loading={loading}
-              formats={['csv', 'gpx', 'kml', 'kmz']}
-            >
-              <div className={classes.filterItem}>
-                <SelectField
-                  value={geofenceId}
-                  onChange={(e) => {
-                    const values = e.target.value ? [e.target.value] : [];
-                    updateReportParams(searchParams, setSearchParams, 'geofenceId', values);
-                  }}
-                  endpoint="api/geofences"
-                  label={t('sharedGeofence')}
-                  fullWidth
-                />
-              </div>
-              <ColumnSelect
-                columns={columns}
-                setColumns={setColumns}
-                columnsArray={available}
-                rawValues
-                disabled={!items.length}
+    <AppPage section="reports" title={t('reportPositions')}>
+      <div className={classes.page}>
+        <Panel padded>
+          <ReportFilter
+            onShow={onShow}
+            onExport={onExport}
+            onSchedule={onSchedule}
+            deviceType="single"
+            loading={loading}
+            formats={['csv', 'gpx', 'kml', 'kmz']}
+          >
+            <div className={classes.filterItem}>
+              <SelectField
+                value={geofenceId}
+                onChange={(e) => {
+                  const values = e.target.value ? [e.target.value] : [];
+                  updateReportParams(searchParams, setSearchParams, 'geofenceId', values);
+                }}
+                endpoint="api/geofences"
+                label={t('sharedGeofence')}
+                fullWidth
               />
-            </ReportFilter>
-          </div>
-          <Table>
+            </div>
+            <ColumnSelect
+              columns={columns}
+              setColumns={setColumns}
+              columnsArray={available}
+              rawValues
+              disabled={!items.length}
+            />
+          </ReportFilter>
+        </Panel>
+        {selectedItem && (
+          <Panel className={classes.map}>
+            <MapView>
+              <MapGeofence />
+              {[...new Set(items.map((it) => it.deviceId))].map((deviceId) => {
+                const positions = items.filter((position) => position.deviceId === deviceId);
+                return (
+                  <Fragment key={deviceId}>
+                    <MapRoutePath positions={positions} />
+                    <MapRoutePoints positions={positions} onClick={onMapPointClick} />
+                  </Fragment>
+                );
+              })}
+              <MapPositionMarkers positions={[selectedItem]} titleField="fixTime" />
+            </MapView>
+            <MapScale />
+            <MapCamera positions={items} />
+          </Panel>
+        )}
+        <Panel scroll className={classes.tablePanel}>
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -212,7 +208,7 @@ const PositionsReportPage = () => {
                       </TableCell>
                     ))}
                     <TableCell className={classes.actionCellPadding}>
-                      <CollectionActions
+                      <RowActions
                         itemId={item.id}
                         endpoint="positions"
                         readonly={readonly}
@@ -224,13 +220,13 @@ const PositionsReportPage = () => {
                   </TableRow>
                 ))
               ) : (
-                <TableShimmer columns={columns.length + 1} startAction />
+                <TableShimmer columns={columns.length + 2} startAction endAction />
               )}
             </TableBody>
           </Table>
-        </div>
+        </Panel>
       </div>
-    </PageLayout>
+    </AppPage>
   );
 };
 

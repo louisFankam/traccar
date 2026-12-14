@@ -24,17 +24,22 @@ const useStyles = makeStyles()((theme) => ({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      color: '#333',
     },
+  },
+  paper: {
+    borderRadius: 16,
+    marginTop: theme.spacing(0.5),
   },
   panel: {
     width: theme.spacing(40),
+    maxWidth: 'calc(100vw - 32px)',
     maxHeight: theme.spacing(50),
     display: 'flex',
     flexDirection: 'column',
   },
   input: {
-    padding: theme.spacing(1),
+    padding: theme.spacing(1.5),
+    borderBottom: `1px solid ${theme.palette.divider}`,
   },
   results: {
     overflowY: 'auto',
@@ -119,6 +124,7 @@ const MapGeocoder = () => {
       onClose={() => setAnchorEl(null)}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      slotProps={{ paper: { className: classes.paper } }}
     >
       <Box className={classes.panel}>
         <Box className={classes.input}>

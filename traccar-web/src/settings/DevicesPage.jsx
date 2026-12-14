@@ -8,24 +8,23 @@ import {
   TableHead,
   TableBody,
   Button,
-  TableFooter,
   FormControlLabel,
   Switch,
 } from '@mui/material';
-import LinkIcon from '@mui/icons-material/Link';
+import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import { useTheme } from '@mui/material/styles';
 import { useAsyncTask, useScrollToLoad, pageSize } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import SettingsMenu from './components/SettingsMenu';
-import AddFab from './components/AddFab';
-import CollectionActions from './components/CollectionActions';
 import TableShimmer from '../common/components/TableShimmer';
-import SearchHeader from './components/SearchHeader';
+import AppPage from '../ui/AppPage';
+import AddButton from '../ui/AddButton';
+import Panel from '../ui/Panel';
+import RowActions from '../ui/RowActions';
+import SearchBox from '../ui/SearchBox';
 import { formatAddress, formatStatus, formatTime } from '../common/util/formatter';
 import { useDeviceReadonly, useManager } from '../common/util/permissions';
 import { usePreference } from '../common/util/preferences';
-import useSettingsStyles from './common/useSettingsStyles';
 import DeviceUsersValue from './components/DeviceUsersValue';
 import usePersistedState from '../common/util/usePersistedState';
 import fetchOrThrow from '../common/util/fetchOrThrow';
@@ -33,7 +32,6 @@ import AddressValue from '../common/components/AddressValue';
 import exportExcel from '../common/util/exportExcel';
 
 const DevicesPage = () => {
-  const { classes } = useSettingsStyles();
   const theme = useTheme();
   const navigate = useNavigate();
   const t = useTranslation();
@@ -100,98 +98,106 @@ const DevicesPage = () => {
   const actionConnections = {
     key: 'connections',
     title: t('sharedConnections'),
-    icon: <LinkIcon fontSize="small" />,
+    icon: <LinkOutlinedIcon fontSize="small" />,
     handler: (deviceId) => navigate(`/settings/device/${deviceId}/connections`),
   };
 
+  const secondary = { display: { xs: 'none', md: 'table-cell' } };
+  const tablet = { display: { xs: 'none', lg: 'table-cell' } };
+
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'deviceTitle']}>
-      <SearchHeader keyword={searchKeyword} setKeyword={setSearchKeyword} />
-      <Table className={classes.table}>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('sharedName')}</TableCell>
-            <TableCell>{t('deviceIdentifier')}</TableCell>
-            <TableCell>{t('groupParent')}</TableCell>
-            <TableCell>{t('sharedPhone')}</TableCell>
-            <TableCell>{t('deviceModel')}</TableCell>
-            <TableCell>{t('deviceContact')}</TableCell>
-            <TableCell>{t('userExpirationTime')}</TableCell>
-            <TableCell>{t('positionAddress')}</TableCell>
-            {manager && <TableCell>{t('settingsUsers')}</TableCell>}
-            <TableCell className={classes.columnAction} />
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items.map((item) => (
-            <TableRow key={item.id}>
-              <TableCell>{item.name}</TableCell>
-              <TableCell>{item.uniqueId}</TableCell>
-              <TableCell>{item.groupId ? groups[item.groupId]?.name : null}</TableCell>
-              <TableCell>{item.phone}</TableCell>
-              <TableCell>{item.model}</TableCell>
-              <TableCell>{item.contact}</TableCell>
-              <TableCell>{formatTime(item.expirationTime, 'date')}</TableCell>
-              <TableCell>
-                {positions[item.id] && (
-                  <AddressValue
-                    latitude={positions[item.id].latitude}
-                    longitude={positions[item.id].longitude}
-                    originalAddress={positions[item.id]?.address}
-                  />
-                )}
-              </TableCell>
-              {manager && (
-                <TableCell>
-                  <DeviceUsersValue deviceId={item.id} />
-                </TableCell>
-              )}
-              <TableCell className={classes.columnAction} padding="none">
-                <CollectionActions
-                  itemId={item.id}
-                  editPath="/settings/device"
-                  endpoint="devices"
-                  onReload={reload}
-                  customActions={[actionConnections]}
-                  readonly={deviceReadonly}
-                />
-              </TableCell>
+    <AppPage
+      section="settings"
+      title={t('deviceTitle')}
+      actions={
+        <>
+          <Button
+            variant="outlined"
+            color="inherit"
+            startIcon={<FileDownloadOutlinedIcon />}
+            onClick={handleExport}
+            disabled={!items.length}
+          >
+            {t('reportExport')}
+          </Button>
+          <AddButton to="/settings/device" />
+        </>
+      }
+    >
+      <SearchBox keyword={searchKeyword} setKeyword={setSearchKeyword} />
+      <Panel scroll sx={{ mt: 2 }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('sharedName')}</TableCell>
+              <TableCell>{t('deviceIdentifier')}</TableCell>
+              <TableCell sx={secondary}>{t('groupParent')}</TableCell>
+              <TableCell sx={tablet}>{t('sharedPhone')}</TableCell>
+              <TableCell sx={tablet}>{t('deviceModel')}</TableCell>
+              <TableCell sx={tablet}>{t('deviceContact')}</TableCell>
+              <TableCell sx={secondary}>{t('userExpirationTime')}</TableCell>
+              <TableCell sx={tablet}>{t('positionAddress')}</TableCell>
+              {manager && <TableCell sx={tablet}>{t('settingsUsers')}</TableCell>}
+              <TableCell sx={{ width: '1%' }} />
             </TableRow>
-          ))}
-          {hasMore && (
-            <TableShimmer
-              ref={items.length > 0 ? sentinelRef : null}
-              columns={manager ? 9 : 8}
-              endAction
-            />
-          )}
-        </TableBody>
-        <TableFooter>
-          <TableRow>
-            <TableCell>
-              <Button onClick={handleExport} variant="text" disabled={!items.length}>
-                {t('reportExport')}
-              </Button>
-            </TableCell>
-            <TableCell colSpan={manager ? 9 : 8} align="right">
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={showAll}
-                    onChange={(e) => setShowAll(e.target.checked)}
-                    size="small"
+          </TableHead>
+          <TableBody>
+            {items.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell>{item.name}</TableCell>
+                <TableCell>{item.uniqueId}</TableCell>
+                <TableCell sx={secondary}>
+                  {item.groupId ? groups[item.groupId]?.name : null}
+                </TableCell>
+                <TableCell sx={tablet}>{item.phone}</TableCell>
+                <TableCell sx={tablet}>{item.model}</TableCell>
+                <TableCell sx={tablet}>{item.contact}</TableCell>
+                <TableCell sx={secondary}>{formatTime(item.expirationTime, 'date')}</TableCell>
+                <TableCell sx={tablet}>
+                  {positions[item.id] && (
+                    <AddressValue
+                      latitude={positions[item.id].latitude}
+                      longitude={positions[item.id].longitude}
+                      originalAddress={positions[item.id]?.address}
+                    />
+                  )}
+                </TableCell>
+                {manager && (
+                  <TableCell sx={tablet}>
+                    <DeviceUsersValue deviceId={item.id} />
+                  </TableCell>
+                )}
+                <TableCell padding="none" sx={{ pr: 1 }}>
+                  <RowActions
+                    itemId={item.id}
+                    editPath="/settings/device"
+                    endpoint="devices"
+                    onReload={reload}
+                    customActions={[actionConnections]}
+                    readonly={deviceReadonly}
                   />
-                }
-                label={t('notificationAlways')}
-                labelPlacement="start"
-                disabled={!manager}
+                </TableCell>
+              </TableRow>
+            ))}
+            {hasMore && (
+              <TableShimmer
+                ref={items.length > 0 ? sentinelRef : null}
+                columns={manager ? 10 : 9}
+                endAction
               />
-            </TableCell>
-          </TableRow>
-        </TableFooter>
-      </Table>
-      <AddFab editPath="/settings/device" />
-    </PageLayout>
+            )}
+          </TableBody>
+        </Table>
+      </Panel>
+      <FormControlLabel
+        sx={{ mt: 1, ml: 0 }}
+        control={
+          <Switch checked={showAll} onChange={(e) => setShowAll(e.target.checked)} size="small" />
+        }
+        label={t('notificationAlways')}
+        disabled={!manager}
+      />
+    </AppPage>
   );
 };
 

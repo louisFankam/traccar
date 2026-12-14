@@ -11,9 +11,9 @@ const useStyles = makeStyles()((theme) => ({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      color: '#333',
     },
     '&&.active': {
+      backgroundColor: 'transparent',
       color: theme.palette.error.main,
     },
   },

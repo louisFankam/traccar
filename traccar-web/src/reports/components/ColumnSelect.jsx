@@ -8,7 +8,7 @@ const ColumnSelect = ({ columns, setColumns, columnsArray, rawValues, disabled }
 
   return (
     <div className={classes.filterItem}>
-      <FormControl fullWidth>
+      <FormControl fullWidth size="small">
         <InputLabel>{t('sharedColumns')}</InputLabel>
         <Select
           label={t('sharedColumns')}

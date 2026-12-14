@@ -8,7 +8,7 @@ import MapGeofenceEdit from '../map/draw/MapGeofenceEdit';
 import GeofencesList from './GeofencesList';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { messagesActions } from '../store';
-import MapListLayout from '../common/components/MapListLayout';
+import MapScreen from '../ui/MapScreen';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
 const GeofencesPage = () => {
@@ -48,23 +48,31 @@ const GeofencesPage = () => {
     reader.readAsText(file);
   };
 
+  const upload = (
+    <label htmlFor="upload-gpx">
+      <input accept=".gpx" id="upload-gpx" type="file" hidden onChange={handleFile} />
+      <Tooltip title={t('sharedUpload')}>
+        <IconButton component="span">
+          <UploadFileIcon />
+        </IconButton>
+      </Tooltip>
+    </label>
+  );
+
   return (
-    <MapListLayout
+    <MapScreen
       title={t('sharedGeofences')}
-      actions={
-        <label htmlFor="upload-gpx">
-          <input accept=".gpx" id="upload-gpx" type="file" hidden onChange={handleFile} />
-          <IconButton edge="end" component="span" onClick={() => {}}>
-            <Tooltip title={t('sharedUpload')}>
-              <UploadFileIcon />
-            </Tooltip>
-          </IconButton>
-        </label>
+      locate
+      panel={
+        <GeofencesList
+          selectedId={selectedGeofenceId}
+          onGeofenceSelected={setSelectedGeofenceId}
+          toolbarExtra={upload}
+        />
       }
-      list={<GeofencesList onGeofenceSelected={setSelectedGeofenceId} />}
     >
       <MapGeofenceEdit selectedGeofenceId={selectedGeofenceId} />
-    </MapListLayout>
+    </MapScreen>
   );
 };
 

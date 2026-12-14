@@ -4,17 +4,15 @@ import { useAsyncTask, useScrollToLoad, pageSize } from '../reactHelper';
 import { prefixString } from '../common/util/stringUtils';
 import { formatBoolean } from '../common/util/formatter';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import SettingsMenu from './components/SettingsMenu';
-import AddFab from './components/AddFab';
-import CollectionActions from './components/CollectionActions';
 import TableShimmer from '../common/components/TableShimmer';
-import SearchHeader from './components/SearchHeader';
-import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import AppPage from '../ui/AppPage';
+import AddButton from '../ui/AddButton';
+import Panel from '../ui/Panel';
+import RowActions from '../ui/RowActions';
+import SearchBox from '../ui/SearchBox';
 
 const NotificationsPage = () => {
-  const { classes } = useSettingsStyles();
   const t = useTranslation();
 
   const [reloadKey, reload] = useReducer((k) => k + 1, 0);
@@ -58,45 +56,52 @@ const NotificationsPage = () => {
     return '';
   };
 
+  const secondary = { display: { xs: 'none', md: 'table-cell' } };
+
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'sharedNotifications']}>
-      <SearchHeader keyword={searchKeyword} setKeyword={setSearchKeyword} />
-      <Table className={classes.table}>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('sharedDescription')}</TableCell>
-            <TableCell>{t('notificationType')}</TableCell>
-            <TableCell>{t('notificationAlways')}</TableCell>
-            <TableCell>{t('sharedAlarms')}</TableCell>
-            <TableCell>{t('notificationNotificators')}</TableCell>
-            <TableCell className={classes.columnAction} />
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items.map((item) => (
-            <TableRow key={item.id}>
-              <TableCell>{item.description}</TableCell>
-              <TableCell>{t(prefixString('event', item.type))}</TableCell>
-              <TableCell>{formatBoolean(item.always, t)}</TableCell>
-              <TableCell>{formatList('alarm', item.attributes.alarms)}</TableCell>
-              <TableCell>{formatList('notificator', item.notificators)}</TableCell>
-              <TableCell className={classes.columnAction} padding="none">
-                <CollectionActions
-                  itemId={item.id}
-                  editPath="/settings/notification"
-                  endpoint="notifications"
-                  onReload={reload}
-                />
-              </TableCell>
+    <AppPage
+      section="settings"
+      title={t('sharedNotifications')}
+      actions={<AddButton to="/settings/notification" />}
+    >
+      <SearchBox keyword={searchKeyword} setKeyword={setSearchKeyword} />
+      <Panel scroll sx={{ mt: 2 }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('sharedDescription')}</TableCell>
+              <TableCell>{t('notificationType')}</TableCell>
+              <TableCell sx={secondary}>{t('notificationAlways')}</TableCell>
+              <TableCell sx={secondary}>{t('sharedAlarms')}</TableCell>
+              <TableCell sx={secondary}>{t('notificationNotificators')}</TableCell>
+              <TableCell sx={{ width: '1%' }} />
             </TableRow>
-          ))}
-          {hasMore && (
-            <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={5} endAction />
-          )}
-        </TableBody>
-      </Table>
-      <AddFab editPath="/settings/notification" />
-    </PageLayout>
+          </TableHead>
+          <TableBody>
+            {items.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell>{item.description}</TableCell>
+                <TableCell>{t(prefixString('event', item.type))}</TableCell>
+                <TableCell sx={secondary}>{formatBoolean(item.always, t)}</TableCell>
+                <TableCell sx={secondary}>{formatList('alarm', item.attributes.alarms)}</TableCell>
+                <TableCell sx={secondary}>{formatList('notificator', item.notificators)}</TableCell>
+                <TableCell padding="none" sx={{ pr: 1 }}>
+                  <RowActions
+                    itemId={item.id}
+                    editPath="/settings/notification"
+                    endpoint="notifications"
+                    onReload={reload}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+            {hasMore && (
+              <TableShimmer ref={items.length > 0 ? sentinelRef : null} columns={6} endAction />
+            )}
+          </TableBody>
+        </Table>
+      </Panel>
+    </AppPage>
   );
 };
 

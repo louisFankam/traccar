@@ -1,15 +1,15 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { IconButton, Paper, Slider, Toolbar, Typography } from '@mui/material';
+import { Button, IconButton, Slider, Tooltip, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import TuneIcon from '@mui/icons-material/Tune';
 import DownloadIcon from '@mui/icons-material/Download';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
-import FastForwardIcon from '@mui/icons-material/FastForward';
-import FastRewindIcon from '@mui/icons-material/FastRewind';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import SkipNextIcon from '@mui/icons-material/SkipNext';
+import SkipPreviousIcon from '@mui/icons-material/SkipPrevious';
+import { useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import MapView from '../map/core/MapView';
+import MapOverlay from '../map/overlay/MapOverlay';
 import MapRoutePath from '../map/MapRoutePath';
 import MapRoutePoints from '../map/MapRoutePoints';
 import MapPositionMarkers from '../map/MapPositionMarkers';
@@ -19,70 +19,113 @@ import { useTranslation } from '../common/components/LocalizationProvider';
 import { useCatchCallback } from '../reactHelper';
 import MapCamera from '../map/MapCamera';
 import MapGeofence from '../map/MapGeofence';
-import StatusCard from '../common/components/StatusCard';
-import MapScale from '../map/MapScale';
-import BackIcon from '../common/components/BackIcon';
+import PositionValue from '../common/components/PositionValue';
+import usePositionAttributes from '../common/attributes/usePositionAttributes';
 import fetchOrThrow from '../common/util/fetchOrThrow';
-import MapOverlay from '../map/overlay/MapOverlay';
+import MapScreen from '../ui/MapScreen';
+import MapCard from '../ui/MapCard';
+
+const SPEEDS = [1, 2, 4];
 
 const useStyles = makeStyles()((theme) => ({
-  root: {
-    height: '100%',
+  form: {
+    padding: theme.spacing(2),
   },
-  sidebar: {
+  player: {
     display: 'flex',
     flexDirection: 'column',
-    position: 'fixed',
-    zIndex: 3,
-    left: 0,
-    top: 0,
-    margin: theme.spacing(1.5),
-    width: theme.dimensions.drawerWidthDesktop,
-    [theme.breakpoints.down('md')]: {
-      width: '100%',
-      margin: 0,
-    },
+    gap: theme.spacing(1.5),
+    padding: theme.spacing(2),
   },
-  title: {
-    flexGrow: 1,
+  vehicle: {
+    fontFamily: theme.typography.h1.fontFamily,
+    fontSize: '1.0625rem',
+    fontWeight: 600,
+    letterSpacing: '-0.02em',
+  },
+  time: {
+    fontSize: '0.8125rem',
+    color: theme.palette.text.secondary,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  metrics: {
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: theme.spacing(1),
+  },
+  metric: {
+    padding: theme.spacing(1, 1.5),
+    borderRadius: 12,
+    backgroundColor: theme.palette.background.raised,
+    minWidth: 0,
+  },
+  metricLabel: {
+    fontSize: '0.75rem',
+    color: theme.palette.text.secondary,
+  },
+  metricValue: {
+    fontFamily: theme.typography.h1.fontFamily,
+    fontSize: '1.0625rem',
+    fontWeight: 600,
+    letterSpacing: '-0.02em',
+    fontVariantNumeric: 'tabular-nums',
+    overflowWrap: 'anywhere',
   },
   slider: {
-    width: '100%',
+    '& .MuiSlider-thumb': {
+      backgroundColor: theme.palette.accent.main,
+    },
+    '& .MuiSlider-track': {
+      backgroundColor: theme.palette.accent.main,
+      border: 'none',
+    },
   },
   controls: {
     display: 'flex',
-    justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  formControlLabel: {
-    height: '100%',
-    width: '100%',
-    paddingRight: theme.spacing(1),
     justifyContent: 'space-between',
-    alignItems: 'center',
+    gap: theme.spacing(1),
   },
-  content: {
+  transport: {
     display: 'flex',
-    flexDirection: 'column',
-    padding: theme.spacing(2),
-    [theme.breakpoints.down('md')]: {
-      margin: theme.spacing(1),
+    alignItems: 'center',
+    gap: theme.spacing(0.5),
+  },
+  play: {
+    width: 44,
+    height: 44,
+    backgroundColor: theme.palette.accent.main,
+    color: theme.palette.accent.contrastText,
+    '&:hover': {
+      backgroundColor: theme.palette.accent.main,
+      filter: 'brightness(0.95)',
     },
-    [theme.breakpoints.up('md')]: {
-      marginTop: theme.spacing(1),
+    '&.Mui-disabled': {
+      backgroundColor: theme.palette.background.raised,
+      color: theme.palette.text.disabled,
     },
+  },
+  counter: {
+    minWidth: 56,
+    fontSize: '0.8125rem',
+    color: theme.palette.text.secondary,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  speed: {
+    minWidth: 48,
+    borderRadius: 999,
   },
 }));
 
 const ReplayPage = () => {
   const t = useTranslation();
   const { classes } = useStyles();
-  const navigate = useNavigate();
   const timerRef = useRef();
 
   const [searchParams] = useSearchParams();
 
   const defaultDeviceId = useSelector((state) => state.devices.selectedId);
+  const positionAttributes = usePositionAttributes(t);
 
   const [positions, setPositions] = useState([]);
   const [index, setIndex] = useState(0);
@@ -91,6 +134,7 @@ const ReplayPage = () => {
   const from = searchParams.get('from');
   const to = searchParams.get('to');
   const [playing, setPlaying] = useState(false);
+  const [speedIndex, setSpeedIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -116,13 +160,13 @@ const ReplayPage = () => {
     if (playing && positions.length > 0) {
       timerRef.current = setInterval(() => {
         setIndex((index) => index + 1);
-      }, 500);
+      }, 500 / SPEEDS[speedIndex]);
     } else {
       clearInterval(timerRef.current);
     }
 
     return () => clearInterval(timerRef.current);
-  }, [playing, positions]);
+  }, [playing, positions, speedIndex]);
 
   useEffect(() => {
     if (index >= positions.length - 1) {
@@ -172,98 +216,125 @@ const ReplayPage = () => {
     window.location.assign(`api/positions/kml?${query.toString()}`);
   };
 
-  return (
-    <div className={classes.root}>
-      <MapView>
-        <MapOverlay />
-        <MapGeofence />
-        <MapRoutePath positions={positions} />
-        <MapRoutePoints positions={positions} onClick={onPointClick} showSpeedControl />
-        {index < positions.length && (
-          <MapPositionMarkers
-            positions={[positions[index]]}
-            onMarkerClick={onMarkerClick}
-            titleField="fixTime"
-          />
-        )}
-      </MapView>
-      <MapScale />
-      <MapCamera positions={positions} />
-      <div className={classes.sidebar}>
-        <Paper elevation={3} square>
-          <Toolbar>
-            <IconButton edge="start" sx={{ mr: 2 }} onClick={() => navigate(-1)}>
-              <BackIcon />
-            </IconButton>
-            <Typography variant="h6" className={classes.title}>
-              {t('reportReplay')}
+  const current = positions[index];
+  const showPlayer = loaded && !filterOpen;
+
+  const actions = loaded && (
+    <>
+      <Tooltip title={t('reportExport')}>
+        <IconButton onClick={handleDownload}>
+          <DownloadIcon />
+        </IconButton>
+      </Tooltip>
+      <IconButton onClick={() => setFilterOpen((open) => !open)}>
+        <TuneIcon />
+      </IconButton>
+    </>
+  );
+
+  const panel = (
+    <>
+      {showPlayer && current && (
+        <div className={classes.player}>
+          <div>
+            <Typography className={classes.vehicle}>{deviceName}</Typography>
+            <Typography className={classes.time}>
+              {formatTime(current.fixTime, 'seconds')}
             </Typography>
-            {loaded && (
-              <>
-                <IconButton onClick={handleDownload}>
-                  <DownloadIcon />
-                </IconButton>
-                <IconButton edge="end" onClick={() => setFilterOpen((open) => !open)}>
-                  <TuneIcon />
-                </IconButton>
-              </>
-            )}
-          </Toolbar>
-        </Paper>
-        <Paper className={classes.content} square>
-          {loaded && !filterOpen && (
-            <>
-              <Typography variant="subtitle1" align="center">
-                {deviceName}
-              </Typography>
-              <Slider
-                className={classes.slider}
-                max={positions.length - 1}
-                step={null}
-                marks={positions.map((_, index) => ({ value: index }))}
-                value={index}
-                onChange={(_, index) => setIndex(index)}
-              />
-              <div className={classes.controls}>
-                <Typography variant="caption">{`${index + 1}/${positions.length}`}</Typography>
-                <IconButton
-                  onClick={() => setIndex((index) => index - 1)}
-                  disabled={playing || index <= 0}
-                >
-                  <FastRewindIcon />
-                </IconButton>
-                <IconButton
-                  onClick={() => setPlaying(!playing)}
-                  disabled={index >= positions.length - 1}
-                >
-                  {playing ? <PauseIcon /> : <PlayArrowIcon />}
-                </IconButton>
-                <IconButton
-                  onClick={() => setIndex((index) => index + 1)}
-                  disabled={playing || index >= positions.length - 1}
-                >
-                  <FastForwardIcon />
-                </IconButton>
-                <Typography variant="caption">
-                  {formatTime(positions[index].fixTime, 'seconds')}
-                </Typography>
-              </div>
-            </>
-          )}
-          <div style={{ display: loaded && !filterOpen ? 'none' : 'block' }}>
-            <ReportFilter onShow={onShow} deviceType="single" loading={loading} />
           </div>
-        </Paper>
+          <div className={classes.metrics}>
+            <div className={classes.metric}>
+              <div className={classes.metricLabel}>{positionAttributes.speed?.name}</div>
+              <div className={classes.metricValue}>
+                <PositionValue position={current} property="speed" />
+              </div>
+            </div>
+            <div className={classes.metric}>
+              <div className={classes.metricLabel}>{positionAttributes.totalDistance?.name}</div>
+              <div className={classes.metricValue}>
+                <PositionValue position={current} attribute="totalDistance" />
+              </div>
+            </div>
+          </div>
+          <Slider
+            className={classes.slider}
+            max={positions.length - 1}
+            step={null}
+            marks={positions.map((_, index) => ({ value: index }))}
+            value={index}
+            onChange={(_, index) => setIndex(index)}
+          />
+          <div className={classes.controls}>
+            <span className={classes.counter}>{`${index + 1}/${positions.length}`}</span>
+            <div className={classes.transport}>
+              <IconButton
+                onClick={() => setIndex((index) => index - 1)}
+                disabled={playing || index <= 0}
+              >
+                <SkipPreviousIcon />
+              </IconButton>
+              <IconButton
+                className={classes.play}
+                onClick={() => setPlaying(!playing)}
+                disabled={index >= positions.length - 1}
+              >
+                {playing ? <PauseIcon /> : <PlayArrowIcon />}
+              </IconButton>
+              <IconButton
+                onClick={() => setIndex((index) => index + 1)}
+                disabled={playing || index >= positions.length - 1}
+              >
+                <SkipNextIcon />
+              </IconButton>
+            </div>
+            <Button
+              size="small"
+              variant="outlined"
+              color="inherit"
+              className={classes.speed}
+              onClick={() => setSpeedIndex((speedIndex + 1) % SPEEDS.length)}
+            >
+              {`${SPEEDS[speedIndex]}x`}
+            </Button>
+          </div>
+        </div>
+      )}
+      <div className={classes.form} style={{ display: showPlayer ? 'none' : 'block' }}>
+        <ReportFilter onShow={onShow} deviceType="single" loading={loading} />
       </div>
-      {showCard && index < positions.length && (
-        <StatusCard
-          deviceId={selectedDeviceId}
-          position={positions[index]}
-          onClose={() => setShowCard(false)}
-          disableActions
+    </>
+  );
+
+  return (
+    <MapScreen
+      title={t('reportReplay')}
+      actions={actions}
+      panel={panel}
+      fit
+      card={
+        showCard &&
+        current && (
+          <MapCard
+            deviceId={selectedDeviceId}
+            position={current}
+            onClose={() => setShowCard(false)}
+          />
+        )
+      }
+    >
+      <MapOverlay />
+      <MapGeofence />
+      <MapRoutePath positions={positions} />
+      <MapRoutePoints positions={positions} onClick={onPointClick} showSpeedControl />
+      {index < positions.length && (
+        <MapPositionMarkers
+          positions={[positions[index]]}
+          onMarkerClick={onMarkerClick}
+          titleField="fixTime"
         />
       )}
-    </div>
+      <MapCamera positions={positions} />
+    </MapScreen>
   );
 };
 

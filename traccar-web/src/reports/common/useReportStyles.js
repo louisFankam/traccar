@@ -1,27 +1,73 @@
 import { makeStyles } from 'tss-react/mui';
 
 export default makeStyles()((theme) => ({
-  container: {
-    height: '100%',
+  page: {
     display: 'flex',
     flexDirection: 'column',
+    gap: theme.spacing(2),
   },
-  containerMap: {
-    flexBasis: 'var(--report-map-height, 40%)',
-    flexShrink: 0,
-  },
-  containerMain: {
-    overflow: 'auto',
-  },
-  header: {
-    position: 'sticky',
-    left: 0,
+  filter: {
     display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'stretch',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: theme.spacing(1.5),
+    '@media print': {
+      display: 'none !important',
+    },
+  },
+  filterItem: {
+    minWidth: 0,
+    flex: '1 1 180px',
+    maxWidth: 320,
+    [theme.breakpoints.down('sm')]: {
+      flexBasis: '100%',
+      maxWidth: 'none',
+    },
+  },
+  filterPeriod: {
+    flex: '1 1 240px',
+    maxWidth: 340,
+    [theme.breakpoints.down('sm')]: {
+      flexBasis: '100%',
+      maxWidth: 'none',
+    },
+  },
+  filterActions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(0.5),
+    marginLeft: 'auto',
+    [theme.breakpoints.down('sm')]: {
+      marginLeft: 0,
+      flexBasis: '100%',
+    },
+  },
+  filterAction: {
+    flexGrow: 1,
+  },
+  map: {
+    position: 'relative',
+    height: 380,
+    [theme.breakpoints.down('md')]: {
+      height: 280,
+    },
+    '@media print': {
+      display: 'none',
+    },
+  },
+  tablePanel: {
+    '&&': {
+      overflow: 'auto',
+      maxHeight: 'calc(100vh - 260px)',
+      minHeight: 160,
+    },
+    '@media print': {
+      '&&': { maxHeight: 'none', overflow: 'visible' },
+    },
   },
   columnAction: {
     width: '1%',
+    whiteSpace: 'nowrap',
     paddingLeft: theme.spacing(1),
     '@media print': {
       display: 'none',
@@ -30,30 +76,12 @@ export default makeStyles()((theme) => ({
   columnActionContainer: {
     display: 'flex',
   },
-  filter: {
-    display: 'inline-flex',
-    flexWrap: 'wrap',
-    gap: theme.spacing(2),
-    padding: theme.spacing(3, 2, 2),
-    '@media print': {
-      display: 'none !important',
-    },
-  },
-  filterItem: {
-    minWidth: 0,
-    flex: `1 1 ${theme.dimensions.filterFormWidth}`,
-  },
-  filterButtons: {
-    display: 'flex',
-    gap: theme.spacing(1),
-    flex: `1 1 ${theme.dimensions.filterFormWidth}`,
-  },
-  filterButton: {
-    flexGrow: 1,
-  },
   chart: {
-    flexGrow: 1,
-    overflow: 'hidden',
+    height: 420,
+    padding: theme.spacing(2, 1, 1),
+    [theme.breakpoints.down('md')]: {
+      height: 320,
+    },
   },
   actionCellPadding: {
     '&.MuiTableCell-body': {

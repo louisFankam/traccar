@@ -11,9 +11,9 @@ import {
   TableHead,
   TableRow,
 } from '@mui/material';
-import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
-import RouteIcon from '@mui/icons-material/Route';
+import GpsFixedIcon from '@mui/icons-material/GpsFixedOutlined';
+import LocationSearchingIcon from '@mui/icons-material/LocationSearchingOutlined';
+import RouteIcon from '@mui/icons-material/RouteOutlined';
 import {
   formatAddress,
   formatDistance,
@@ -25,11 +25,10 @@ import {
 import ReportFilter from './components/ReportFilter';
 import { useAttributePreference, usePreference } from '../common/util/preferences';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import SelectField from '../common/components/SelectField';
-import ReportsMenu from './components/ReportsMenu';
 import ColumnSelect from './components/ColumnSelect';
-import ResizeHandle from './components/ResizeHandle';
 import usePersistedState from '../common/util/usePersistedState';
 import { useCatch, useCatchCallback, useAsyncTask } from '../reactHelper';
 import useReportStyles from './common/useReportStyles';
@@ -245,55 +244,52 @@ const TripReportPage = () => {
   };
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportTrips']}>
-      <div className={classes.container}>
-        {selectedItem && (
-          <>
-            <div className={classes.containerMap}>
-              <MapView>
-                <MapGeofence />
-                {route && (
-                  <>
-                    <MapRoutePath positions={route} />
-                    <MapMarkers markers={markers} />
-                    <MapCamera positions={route} />
-                  </>
-                )}
-              </MapView>
-              <MapScale />
+    <AppPage section="reports" title={t('reportTrips')}>
+      <div className={classes.page}>
+        <Panel padded>
+          <ReportFilter
+            onShow={onShow}
+            onExport={onExport}
+            onSchedule={onSchedule}
+            deviceType="multiple"
+            loading={loading}
+            formats={['xlsx', 'pdf']}
+          >
+            <div className={classes.filterItem}>
+              <SelectField
+                fullWidth
+                label={t('sharedType')}
+                value={tripType}
+                data={[
+                  { id: 'business', name: t('positionBusiness') },
+                  { id: 'private', name: t('reportPrivate') },
+                ]}
+                onChange={(event) => {
+                  setTripType(event.target.value);
+                  setSelectedItem(null);
+                }}
+              />
             </div>
-            <ResizeHandle />
-          </>
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </Panel>
+        {selectedItem && (
+          <Panel className={classes.map}>
+            <MapView>
+              <MapGeofence />
+              {route && (
+                <>
+                  <MapRoutePath positions={route} />
+                  <MapMarkers markers={markers} />
+                  <MapCamera positions={route} />
+                </>
+              )}
+            </MapView>
+            <MapScale />
+          </Panel>
         )}
-        <div className={classes.containerMain}>
-          <div className={classes.header}>
-            <ReportFilter
-              onShow={onShow}
-              onExport={onExport}
-              onSchedule={onSchedule}
-              deviceType="multiple"
-              loading={loading}
-              formats={['xlsx', 'pdf']}
-            >
-              <div className={classes.filterItem}>
-                <SelectField
-                  fullWidth
-                  label={t('sharedType')}
-                  value={tripType}
-                  data={[
-                    { id: 'business', name: t('positionBusiness') },
-                    { id: 'private', name: t('reportPrivate') },
-                  ]}
-                  onChange={(event) => {
-                    setTripType(event.target.value);
-                    setSelectedItem(null);
-                  }}
-                />
-              </div>
-              <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-            </ReportFilter>
-          </div>
-          <Table>
+        <Panel scroll className={classes.tablePanel}>
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -352,9 +348,9 @@ const TripReportPage = () => {
               )}
             </TableBody>
           </Table>
-        </div>
+        </Panel>
       </div>
-    </PageLayout>
+    </AppPage>
   );
 };
 

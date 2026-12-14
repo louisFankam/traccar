@@ -15,19 +15,17 @@ import {
   TextField,
   Tooltip,
 } from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { useAsyncTask, useCatch } from '../reactHelper';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { useAdministrator } from '../common/util/permissions';
-import PageLayout from '../common/components/PageLayout';
 import TableShimmer from '../common/components/TableShimmer';
-import SettingsMenu from './components/SettingsMenu';
-import SearchHeader from './components/SearchHeader';
-import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
+import SearchBox from '../ui/SearchBox';
 
 const ProtocolsPage = () => {
-  const { classes } = useSettingsStyles();
   const t = useTranslation();
   const admin = useAdministrator();
   const [items, setItems] = useState([]);
@@ -69,51 +67,53 @@ const ProtocolsPage = () => {
   });
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'settingsProtocols']}>
-      <SearchHeader keyword={keyword} setKeyword={setKeyword} />
-      <Table className={classes.table}>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('positionProtocol')}</TableCell>
-            <TableCell>{t('commandPort')}</TableCell>
-            <TableCell>{t('settingsTransport')}</TableCell>
-            {admin && <TableCell className={classes.columnAction} />}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items
-            .filter(
-              (item) =>
-                item.protocol.includes(keyword.toLowerCase()) ||
-                String(item.port).includes(keyword),
-            )
-            .map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>{item.protocol}</TableCell>
-                <TableCell>{item.port}</TableCell>
-                <TableCell>{transports[item.transport]}</TableCell>
-                {admin && (
-                  <TableCell className={classes.columnAction} padding="none">
-                    <Tooltip title={t('sharedEdit')}>
-                      <IconButton
-                        size="small"
-                        aria-label={t('sharedEdit')}
-                        onClick={() => setEditing(item)}
-                      >
-                        <EditIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </TableCell>
-                )}
-              </TableRow>
-            ))}
-          {loading && <TableShimmer columns={admin ? 4 : 3} endAction={admin} />}
-        </TableBody>
-      </Table>
+    <AppPage section="settings" title={t('settingsProtocols')}>
+      <SearchBox keyword={keyword} setKeyword={setKeyword} />
+      <Panel scroll sx={{ mt: 2 }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('positionProtocol')}</TableCell>
+              <TableCell>{t('commandPort')}</TableCell>
+              <TableCell>{t('settingsTransport')}</TableCell>
+              {admin && <TableCell sx={{ width: '1%' }} />}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {items
+              .filter(
+                (item) =>
+                  item.protocol.includes(keyword.toLowerCase()) ||
+                  String(item.port).includes(keyword),
+              )
+              .map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>{item.protocol}</TableCell>
+                  <TableCell>{item.port}</TableCell>
+                  <TableCell>{transports[item.transport]}</TableCell>
+                  {admin && (
+                    <TableCell padding="none" sx={{ pr: 1 }}>
+                      <Tooltip title={t('sharedEdit')}>
+                        <IconButton
+                          size="small"
+                          aria-label={t('sharedEdit')}
+                          onClick={() => setEditing(item)}
+                        >
+                          <EditOutlinedIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
+            {loading && <TableShimmer columns={admin ? 4 : 3} endAction={admin} />}
+          </TableBody>
+        </Table>
+      </Panel>
       {admin && editing && (
         <Dialog open onClose={() => !saving && setEditing(null)} fullWidth maxWidth="xs">
           <DialogTitle>{editing.protocol}</DialogTitle>
-          <DialogContent className={classes.details}>
+          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 3 }}>
             <TextField
               margin="dense"
               label={t('commandPort')}
@@ -144,7 +144,7 @@ const ProtocolsPage = () => {
           </DialogActions>
         </Dialog>
       )}
-    </PageLayout>
+    </AppPage>
   );
 };
 

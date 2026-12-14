@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { IconButton, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
-import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
+import GpsFixedIcon from '@mui/icons-material/GpsFixedOutlined';
+import LocationSearchingIcon from '@mui/icons-material/LocationSearchingOutlined';
 import {
   formatAddress,
   formatDistance,
@@ -14,10 +14,9 @@ import {
 import ReportFilter from './components/ReportFilter';
 import { useAttributePreference, usePreference } from '../common/util/preferences';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import ReportsMenu from './components/ReportsMenu';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import ColumnSelect from './components/ColumnSelect';
-import ResizeHandle from './components/ResizeHandle';
 import usePersistedState from '../common/util/usePersistedState';
 import { useCatch, useCatchCallback } from '../reactHelper';
 import useReportStyles from './common/useReportStyles';
@@ -146,35 +145,32 @@ const StopReportPage = () => {
   };
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportStops']}>
-      <div className={classes.container}>
+    <AppPage section="reports" title={t('reportStops')}>
+      <div className={classes.page}>
+        <Panel padded>
+          <ReportFilter
+            onShow={onShow}
+            onExport={onExport}
+            onSchedule={onSchedule}
+            deviceType="multiple"
+            loading={loading}
+            formats={['xlsx', 'pdf']}
+          >
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </Panel>
         {selectedItem && (
-          <>
-            <div className={classes.containerMap}>
-              <MapView>
-                <MapGeofence />
-                <MapMarkers markers={[selectedMarker]} showTitles />
-              </MapView>
-              <MapScale />
-              <MapCamera latitude={selectedItem.latitude} longitude={selectedItem.longitude} />
-            </div>
-            <ResizeHandle />
-          </>
+          <Panel className={classes.map}>
+            <MapView>
+              <MapGeofence />
+              <MapMarkers markers={[selectedMarker]} showTitles />
+            </MapView>
+            <MapScale />
+            <MapCamera latitude={selectedItem.latitude} longitude={selectedItem.longitude} />
+          </Panel>
         )}
-        <div className={classes.containerMain}>
-          <div className={classes.header}>
-            <ReportFilter
-              onShow={onShow}
-              onExport={onExport}
-              onSchedule={onSchedule}
-              deviceType="multiple"
-              loading={loading}
-              formats={['xlsx', 'pdf']}
-            >
-              <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-            </ReportFilter>
-          </div>
-          <Table>
+        <Panel scroll className={classes.tablePanel}>
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell className={classes.columnAction} />
@@ -210,9 +206,9 @@ const StopReportPage = () => {
               )}
             </TableBody>
           </Table>
-        </div>
+        </Panel>
       </div>
-    </PageLayout>
+    </AppPage>
   );
 };
 

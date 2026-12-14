@@ -2,28 +2,17 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
-import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  Container,
-  TextField,
-  Button,
-} from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Box, TextField, Button } from '@mui/material';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
+import AppPage from '../ui/AppPage';
+import FormSection from '../ui/FormSection';
 import RemoveDialog from '../common/components/RemoveDialog';
 import QrCodeDialog from '../common/components/QrCodeDialog';
-import SettingsMenu from './components/SettingsMenu';
 import { useAsyncTask, useCatchCallback } from '../reactHelper';
-import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
 const SharePage = () => {
   const navigate = useNavigate();
-  const { classes } = useSettingsStyles();
   const t = useTranslation();
 
   const { type, id } = useParams();
@@ -64,53 +53,48 @@ const SharePage = () => {
   }, [id, expiration, type]);
 
   return (
-    <PageLayout menu={<SettingsMenu />} breadcrumbs={['sharedShare']}>
-      <Container maxWidth="xs" className={classes.container}>
-        <Accordion defaultExpanded>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography variant="subtitle1">{t('sharedRequired')}</Typography>
-          </AccordionSummary>
-          <AccordionDetails className={classes.details}>
-            <TextField
-              value={item?.name || ''}
-              label={t(type === 'group' ? 'groupDialog' : 'sharedDevice')}
-              disabled
-            />
-            <TextField
-              label={t('userExpirationTime')}
-              type="datetime-local"
-              value={
-                share ? dayjs(share.expiration).locale('en').format('YYYY-MM-DDTHH:mm') : expiration
-              }
-              onChange={(e) => setExpiration(e.target.value)}
-              disabled={loading || !!share}
-            />
-            {share ? (
-              <Button variant="outlined" color="error" onClick={() => setRemoving(true)}>
-                {t('sharedRemove')}
-              </Button>
-            ) : (
-              <Button variant="outlined" color="primary" onClick={handleShare} disabled={loading}>
-                {t('reportShow')}
-              </Button>
-            )}
-            <TextField
-              value={link}
-              label={t('sharedLink')}
-              slotProps={{ input: { readOnly: true } }}
-            />
-            <Button
-              variant="outlined"
-              color="primary"
-              onClick={() => setShowQr(true)}
-              disabled={!link}
-            >
-              {t('sharedQrCode')}
+    <AppPage section="settings" title={t('sharedShare')} back>
+      <Box sx={{ maxWidth: 640 }}>
+        <FormSection title={t('sharedRequired')}>
+          <TextField
+            value={item?.name || ''}
+            label={t(type === 'group' ? 'groupDialog' : 'sharedDevice')}
+            disabled
+          />
+          <TextField
+            label={t('userExpirationTime')}
+            type="datetime-local"
+            value={
+              share ? dayjs(share.expiration).locale('en').format('YYYY-MM-DDTHH:mm') : expiration
+            }
+            onChange={(e) => setExpiration(e.target.value)}
+            disabled={loading || !!share}
+          />
+          {share ? (
+            <Button variant="outlined" color="error" onClick={() => setRemoving(true)}>
+              {t('sharedRemove')}
             </Button>
-          </AccordionDetails>
-        </Accordion>
-        <div className={classes.buttons}>
-          <Button type="button" color="primary" variant="outlined" onClick={() => navigate(-1)}>
+          ) : (
+            <Button variant="outlined" color="primary" onClick={handleShare} disabled={loading}>
+              {t('reportShow')}
+            </Button>
+          )}
+          <TextField
+            value={link}
+            label={t('sharedLink')}
+            slotProps={{ input: { readOnly: true } }}
+          />
+          <Button
+            variant="outlined"
+            color="primary"
+            onClick={() => setShowQr(true)}
+            disabled={!link}
+          >
+            {t('sharedQrCode')}
+          </Button>
+        </FormSection>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 1 }}>
+          <Button type="button" variant="outlined" color="inherit" onClick={() => navigate(-1)}>
             {t('sharedCancel')}
           </Button>
           <Button
@@ -122,7 +106,7 @@ const SharePage = () => {
           >
             {t('sharedCopy')}
           </Button>
-        </div>
+        </Box>
         {link && <QrCodeDialog open={showQr} onClose={() => setShowQr(false)} value={link} />}
         <RemoveDialog
           open={removing}
@@ -133,8 +117,8 @@ const SharePage = () => {
             setRemoving(false);
           }}
         />
-      </Container>
-    </PageLayout>
+      </Box>
+    </AppPage>
   );
 };
 

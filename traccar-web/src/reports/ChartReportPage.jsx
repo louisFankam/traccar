@@ -13,7 +13,6 @@ import {
   YAxis,
 } from 'recharts';
 import ReportFilter from './components/ReportFilter';
-import ResizeHandle from './components/ResizeHandle';
 import MapView from '../map/core/MapView';
 import MapRoutePath from '../map/MapRoutePath';
 import MapRoutePoints from '../map/MapRoutePoints';
@@ -23,8 +22,8 @@ import MapGeofence from '../map/MapGeofence';
 import MapScale from '../map/MapScale';
 import { formatTime } from '../common/util/formatter';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import ReportsMenu from './components/ReportsMenu';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import usePositionAttributes from '../common/attributes/usePositionAttributes';
 import { useCatchCallback } from '../reactHelper';
 import useAttributeUnits from '../common/util/useAttributeUnits';
@@ -34,7 +33,7 @@ import useReportStyles from './common/useReportStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
 const ChartReportPage = () => {
-  const { classes, cx } = useReportStyles();
+  const { classes } = useReportStyles();
   const theme = useTheme();
   const t = useTranslation();
 
@@ -135,24 +134,9 @@ const ChartReportPage = () => {
   ];
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'reportChart']}>
-      <div className={classes.container}>
-        {selectedItem && (
-          <>
-            <div className={classes.containerMap}>
-              <MapView>
-                <MapGeofence />
-                <MapRoutePath positions={positions} />
-                <MapRoutePoints positions={positions} onClick={onMapPointClick} />
-                <MapPositionMarkers positions={[selectedItem]} titleField="fixTime" />
-                <MapCamera positions={positions} />
-              </MapView>
-              <MapScale />
-            </div>
-            <ResizeHandle />
-          </>
-        )}
-        <div className={cx(classes.container, classes.containerMain)}>
+    <AppPage section="reports" title={t('reportChart')}>
+      <div className={classes.page}>
+        <Panel padded>
           <ReportFilter
             onShow={onShow}
             onExport={() => {}}
@@ -161,7 +145,7 @@ const ChartReportPage = () => {
             formats={[]}
           >
             <div className={classes.filterItem}>
-              <FormControl fullWidth>
+              <FormControl fullWidth size="small">
                 <InputLabel>{t('reportChartType')}</InputLabel>
                 <Select
                   label={t('reportChartType')}
@@ -179,7 +163,7 @@ const ChartReportPage = () => {
               </FormControl>
             </div>
             <div className={classes.filterItem}>
-              <FormControl fullWidth>
+              <FormControl fullWidth size="small">
                 <InputLabel>{t('reportTimeType')}</InputLabel>
                 <Select
                   label={t('reportTimeType')}
@@ -194,74 +178,88 @@ const ChartReportPage = () => {
               </FormControl>
             </div>
           </ReportFilter>
-          {items.length > 0 && (
-            <div className={classes.chart}>
-              <ResponsiveContainer>
-                <LineChart
-                  data={items}
-                  onClick={onChartClick}
-                  margin={{
-                    top: 10,
-                    right: 40,
-                    left: 10,
-                    bottom: 10,
+        </Panel>
+        {selectedItem && (
+          <Panel className={classes.map}>
+            <MapView>
+              <MapGeofence />
+              <MapRoutePath positions={positions} />
+              <MapRoutePoints positions={positions} onClick={onMapPointClick} />
+              <MapPositionMarkers positions={[selectedItem]} titleField="fixTime" />
+              <MapCamera positions={positions} />
+            </MapView>
+            <MapScale />
+          </Panel>
+        )}
+        {items.length > 0 && (
+          <Panel className={classes.chart}>
+            <ResponsiveContainer>
+              <LineChart
+                data={items}
+                onClick={onChartClick}
+                margin={{
+                  top: 10,
+                  right: 24,
+                  left: 10,
+                  bottom: 10,
+                }}
+              >
+                <XAxis
+                  stroke={theme.palette.text.secondary}
+                  dataKey={timeType}
+                  type="number"
+                  tickFormatter={(value) => formatTime(value, 'time')}
+                  domain={['dataMin', 'dataMax']}
+                  scale="time"
+                />
+                <YAxis
+                  width="auto"
+                  stroke={theme.palette.text.secondary}
+                  type="number"
+                  tickFormatter={(value) => parseFloat(value.toFixed(2))}
+                  domain={[minValue - valueRange / 5, maxValue + valueRange / 5]}
+                />
+                <CartesianGrid stroke={theme.palette.divider} strokeDasharray="3 3" />
+                {selectedChartItem && (
+                  <ReferenceLine
+                    x={selectedChartItem[timeType]}
+                    stroke={theme.palette.text.primary}
+                    strokeDasharray="3 3"
+                  />
+                )}
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: theme.palette.background.paper,
+                    color: theme.palette.text.primary,
+                    border: `1px solid ${theme.palette.divider}`,
+                    borderRadius: 12,
                   }}
-                >
-                  <XAxis
-                    stroke={theme.palette.text.primary}
-                    dataKey={timeType}
-                    type="number"
-                    tickFormatter={(value) => formatTime(value, 'time')}
-                    domain={['dataMin', 'dataMax']}
-                    scale="time"
+                  formatter={(value, key) => [value, positionAttributes[key]?.name || key]}
+                  labelFormatter={(value) => formatTime(value, 'seconds')}
+                />
+                <Brush
+                  dataKey={timeType}
+                  height={30}
+                  onChange={({ startIndex }) => setBrushStartIndex(startIndex)}
+                  stroke={theme.palette.text.secondary}
+                  tickFormatter={() => ''}
+                />
+                {selectedTypes.map((type, index) => (
+                  <Line
+                    key={type}
+                    type="monotone"
+                    dataKey={type}
+                    stroke={colorPalette[index % colorPalette.length]}
+                    dot={false}
+                    connectNulls
                   />
-                  <YAxis
-                    width="auto"
-                    stroke={theme.palette.text.primary}
-                    type="number"
-                    tickFormatter={(value) => parseFloat(value.toFixed(2))}
-                    domain={[minValue - valueRange / 5, maxValue + valueRange / 5]}
-                  />
-                  <CartesianGrid stroke={theme.palette.divider} strokeDasharray="3 3" />
-                  {selectedChartItem && (
-                    <ReferenceLine
-                      x={selectedChartItem[timeType]}
-                      stroke={theme.palette.text.primary}
-                      strokeDasharray="3 3"
-                    />
-                  )}
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: theme.palette.background.default,
-                      color: theme.palette.text.primary,
-                    }}
-                    formatter={(value, key) => [value, positionAttributes[key]?.name || key]}
-                    labelFormatter={(value) => formatTime(value, 'seconds')}
-                  />
-                  <Brush
-                    dataKey={timeType}
-                    height={30}
-                    onChange={({ startIndex }) => setBrushStartIndex(startIndex)}
-                    stroke={theme.palette.primary.main}
-                    tickFormatter={() => ''}
-                  />
-                  {selectedTypes.map((type, index) => (
-                    <Line
-                      key={type}
-                      type="monotone"
-                      dataKey={type}
-                      stroke={colorPalette[index % colorPalette.length]}
-                      dot={false}
-                      connectNulls
-                    />
-                  ))}
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </div>
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </Panel>
+        )}
       </div>
-    </PageLayout>
+    </AppPage>
   );
 };
 

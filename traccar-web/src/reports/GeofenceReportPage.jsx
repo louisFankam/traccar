@@ -5,8 +5,8 @@ import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
 import { formatNumericHours, formatTime } from '../common/util/formatter';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import ReportsMenu from './components/ReportsMenu';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import ColumnSelect from './components/ColumnSelect';
 import usePersistedState from '../common/util/usePersistedState';
 import { useCatch, useCatchCallback } from '../reactHelper';
@@ -95,58 +95,62 @@ const GeofenceReportPage = () => {
   };
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'sharedGeofences']}>
-      <div className={classes.header}>
-        <ReportFilter
-          onShow={onShow}
-          onExport={onExport}
-          deviceType="multiple"
-          loading={loading}
-          formats={['xlsx', 'pdf']}
-        >
-          <div className={classes.filterItem}>
-            <SelectField
-              label={t('sharedGeofences')}
-              value={geofenceIds}
-              onChange={(e) =>
-                updateReportParams(searchParams, setSearchParams, 'geofenceId', e.target.value)
-              }
-              endpoint="api/geofences"
-              multiple
-              singleLine
-              fullWidth
-            />
-          </div>
-          <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
-        </ReportFilter>
-      </div>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('sharedDevice')}</TableCell>
-            {columns.map((key) => (
-              <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {!loading ? (
-            items.map((item) => (
-              <TableRow
-                key={`${item.deviceId}_${item.geofenceId}_${item.startTime}_${item.endTime}`}
-              >
-                <TableCell>{devices[item.deviceId]?.name || item.deviceId}</TableCell>
+    <AppPage section="reports" title={t('sharedGeofences')}>
+      <div className={classes.page}>
+        <Panel padded>
+          <ReportFilter
+            onShow={onShow}
+            onExport={onExport}
+            deviceType="multiple"
+            loading={loading}
+            formats={['xlsx', 'pdf']}
+          >
+            <div className={classes.filterItem}>
+              <SelectField
+                label={t('sharedGeofences')}
+                value={geofenceIds}
+                onChange={(e) =>
+                  updateReportParams(searchParams, setSearchParams, 'geofenceId', e.target.value)
+                }
+                endpoint="api/geofences"
+                multiple
+                singleLine
+                fullWidth
+              />
+            </div>
+            <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
+          </ReportFilter>
+        </Panel>
+        <Panel scroll className={classes.tablePanel}>
+          <Table stickyHeader>
+            <TableHead>
+              <TableRow>
+                <TableCell>{t('sharedDevice')}</TableCell>
                 {columns.map((key) => (
-                  <TableCell key={key}>{formatValue(item, key)}</TableCell>
+                  <TableCell key={key}>{t(columnsMap.get(key))}</TableCell>
                 ))}
               </TableRow>
-            ))
-          ) : (
-            <TableShimmer columns={columns.length + 1} />
-          )}
-        </TableBody>
-      </Table>
-    </PageLayout>
+            </TableHead>
+            <TableBody>
+              {!loading ? (
+                items.map((item) => (
+                  <TableRow
+                    key={`${item.deviceId}_${item.geofenceId}_${item.startTime}_${item.endTime}`}
+                  >
+                    <TableCell>{devices[item.deviceId]?.name || item.deviceId}</TableCell>
+                    {columns.map((key) => (
+                      <TableCell key={key}>{formatValue(item, key)}</TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableShimmer columns={columns.length + 1} />
+              )}
+            </TableBody>
+          </Table>
+        </Panel>
+      </div>
+    </AppPage>
   );
 };
 

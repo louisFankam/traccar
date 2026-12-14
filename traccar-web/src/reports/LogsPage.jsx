@@ -9,15 +9,15 @@ import {
   TableBody,
   IconButton,
   Tooltip,
+  ToggleButton,
 } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutlined';
-import VerticalAlignBottomIcon from '@mui/icons-material/VerticalAlignBottom';
+import VerticalAlignBottomIcon from '@mui/icons-material/VerticalAlignBottomOutlined';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import PageLayout from '../common/components/PageLayout';
-import BaseFab from '../common/components/BaseFab';
-import ReportsMenu from './components/ReportsMenu';
+import AppPage from '../ui/AppPage';
+import Panel from '../ui/Panel';
 import { sessionActions } from '../store';
 
 const useStyles = makeStyles()((theme) => ({
@@ -54,51 +54,63 @@ const LogsPage = () => {
   };
 
   return (
-    <PageLayout menu={<ReportsMenu />} breadcrumbs={['reportTitle', 'sharedLogs']}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell className={classes.columnAction} />
-            <TableCell>{t('deviceIdentifier')}</TableCell>
-            <TableCell>{t('positionProtocol')}</TableCell>
-            <TableCell>{t('commandData')}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {items.map((item, index) => (
-            <TableRow key={index}>
-              <TableCell className={classes.columnAction} padding="none">
-                {item.deviceId ? (
-                  <IconButton color="success" size="small" disabled>
-                    <CheckCircleOutlineIcon fontSize="small" />
-                  </IconButton>
-                ) : (
-                  <Tooltip title={t('loginRegister')}>
-                    <IconButton
-                      color="error"
-                      size="small"
-                      onClick={() => registerDevice(item.uniqueId)}
-                    >
-                      <HelpOutlineIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </TableCell>
-              <TableCell>{item.uniqueId}</TableCell>
-              <TableCell>{item.protocol}</TableCell>
-              <TableCell>{item.data}</TableCell>
+    <AppPage
+      section="reports"
+      title={t('sharedLogs')}
+      actions={
+        <Tooltip title={t('eventsScrollToLast')}>
+          <ToggleButton
+            size="small"
+            value="autoScroll"
+            selected={autoScroll}
+            onChange={() => setAutoScroll(!autoScroll)}
+            sx={{ px: 1.25 }}
+          >
+            <VerticalAlignBottomIcon fontSize="small" />
+          </ToggleButton>
+        </Tooltip>
+      }
+    >
+      <Panel scroll>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell className={classes.columnAction} />
+              <TableCell>{t('deviceIdentifier')}</TableCell>
+              <TableCell>{t('positionProtocol')}</TableCell>
+              <TableCell>{t('commandData')}</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {items.map((item, index) => (
+              <TableRow key={index}>
+                <TableCell className={classes.columnAction} padding="none">
+                  {item.deviceId ? (
+                    <IconButton color="success" size="small" disabled>
+                      <CheckCircleOutlineIcon fontSize="small" />
+                    </IconButton>
+                  ) : (
+                    <Tooltip title={t('loginRegister')}>
+                      <IconButton
+                        color="error"
+                        size="small"
+                        onClick={() => registerDevice(item.uniqueId)}
+                      >
+                        <HelpOutlineIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </TableCell>
+                <TableCell>{item.uniqueId}</TableCell>
+                <TableCell>{item.protocol}</TableCell>
+                <TableCell>{item.data}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Panel>
       <div ref={bottomRef} />
-      <BaseFab
-        color={autoScroll ? 'primary' : 'default'}
-        onClick={() => setAutoScroll(!autoScroll)}
-      >
-        <VerticalAlignBottomIcon />
-      </BaseFab>
-    </PageLayout>
+    </AppPage>
   );
 };
 

@@ -1,27 +1,16 @@
 import dayjs from 'dayjs';
+import EditPage from '../ui/EditPage';
+import FormSection from '../ui/FormSection';
+import AttributesSection from '../ui/AttributesSection';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import TextField from '@mui/material/TextField';
-import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-} from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import FileInput from '../common/components/FileInput';
-import EditItemView from './components/EditItemView';
-import EditAttributesAccordion from './components/EditAttributesAccordion';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import SettingsMenu from './components/SettingsMenu';
 import { prefixString } from '../common/util/stringUtils';
 import { calendarsActions } from '../store';
 import { useCatch } from '../reactHelper';
-import useSettingsStyles from './common/useSettingsStyles';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
 const formatCalendarTime = (time, tzid = Intl.DateTimeFormat().resolvedOptions().timeZone) =>
@@ -74,7 +63,6 @@ const simpleCalendar = () =>
   );
 
 const CalendarPage = () => {
-  const { classes } = useSettingsStyles();
   const dispatch = useDispatch();
   const t = useTranslation();
 
@@ -112,149 +100,143 @@ const CalendarPage = () => {
   const validate = () => item && item.name && item.data;
 
   return (
-    <EditItemView
+    <EditPage
       endpoint="calendars"
       item={item}
       setItem={setItem}
       defaultItem={{ data: simpleCalendar() }}
       validate={validate}
       onItemSaved={onItemSaved}
-      menu={<SettingsMenu />}
-      breadcrumbs={['settingsTitle', 'sharedCalendar']}
+      title={t('sharedCalendar')}
     >
       {item && (
         <>
-          <Accordion defaultExpanded>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="subtitle1">{t('sharedRequired')}</Typography>
-            </AccordionSummary>
-            <AccordionDetails className={classes.details}>
-              <TextField
-                value={item.name || ''}
-                onChange={(event) => setItem({ ...item, name: event.target.value })}
-                label={t('sharedName')}
-              />
-              <FormControl>
-                <InputLabel>{t('sharedType')}</InputLabel>
-                <Select
-                  label={t('sharedType')}
-                  value={simple ? 'simple' : 'custom'}
-                  onChange={(e) =>
-                    setItem({
-                      ...item,
-                      data: e.target.value === 'simple' ? simpleCalendar() : null,
-                    })
-                  }
-                >
-                  <MenuItem value="simple">{t('calendarSimple')}</MenuItem>
-                  <MenuItem value="custom">{t('reportCustom')}</MenuItem>
-                </Select>
-              </FormControl>
-              {simple ? (
-                <>
-                  <TextField
-                    label={t('reportFrom')}
-                    helperText={fromTimeZone !== localTimeZone ? fromTimeZone : null}
-                    type="datetime-local"
-                    value={dayjs(lines[5].slice(-15)).locale('en').format('YYYY-MM-DDTHH:mm')}
-                    onChange={(e) => {
-                      const time = formatCalendarTime(
-                        dayjs(e.target.value, 'YYYY-MM-DDTHH:mm'),
-                        fromTimeZone,
-                      );
-                      setItem({ ...item, data: updateCalendar(lines, 5, `DTSTART;${time}`) });
-                    }}
-                  />
-                  <TextField
-                    label={t('reportTo')}
-                    helperText={toTimeZone !== localTimeZone ? toTimeZone : null}
-                    type="datetime-local"
-                    value={dayjs(lines[6].slice(-15)).locale('en').format('YYYY-MM-DDTHH:mm')}
-                    onChange={(e) => {
-                      const time = formatCalendarTime(
-                        dayjs(e.target.value, 'YYYY-MM-DDTHH:mm'),
-                        toTimeZone,
-                      );
-                      setItem({ ...item, data: updateCalendar(lines, 6, `DTEND;${time}`) });
-                    }}
-                  />
+          <FormSection title={t('sharedRequired')}>
+            <TextField
+              value={item.name || ''}
+              onChange={(event) => setItem({ ...item, name: event.target.value })}
+              label={t('sharedName')}
+            />
+            <FormControl>
+              <InputLabel>{t('sharedType')}</InputLabel>
+              <Select
+                label={t('sharedType')}
+                value={simple ? 'simple' : 'custom'}
+                onChange={(e) =>
+                  setItem({
+                    ...item,
+                    data: e.target.value === 'simple' ? simpleCalendar() : null,
+                  })
+                }
+              >
+                <MenuItem value="simple">{t('calendarSimple')}</MenuItem>
+                <MenuItem value="custom">{t('reportCustom')}</MenuItem>
+              </Select>
+            </FormControl>
+            {simple ? (
+              <>
+                <TextField
+                  label={t('reportFrom')}
+                  helperText={fromTimeZone !== localTimeZone ? fromTimeZone : null}
+                  type="datetime-local"
+                  value={dayjs(lines[5].slice(-15)).locale('en').format('YYYY-MM-DDTHH:mm')}
+                  onChange={(e) => {
+                    const time = formatCalendarTime(
+                      dayjs(e.target.value, 'YYYY-MM-DDTHH:mm'),
+                      fromTimeZone,
+                    );
+                    setItem({ ...item, data: updateCalendar(lines, 5, `DTSTART;${time}`) });
+                  }}
+                />
+                <TextField
+                  label={t('reportTo')}
+                  helperText={toTimeZone !== localTimeZone ? toTimeZone : null}
+                  type="datetime-local"
+                  value={dayjs(lines[6].slice(-15)).locale('en').format('YYYY-MM-DDTHH:mm')}
+                  onChange={(e) => {
+                    const time = formatCalendarTime(
+                      dayjs(e.target.value, 'YYYY-MM-DDTHH:mm'),
+                      toTimeZone,
+                    );
+                    setItem({ ...item, data: updateCalendar(lines, 6, `DTEND;${time}`) });
+                  }}
+                />
+                <FormControl>
+                  <InputLabel>{t('calendarRecurrence')}</InputLabel>
+                  <Select
+                    label={t('calendarRecurrence')}
+                    value={rule.frequency}
+                    onChange={(e) =>
+                      setItem({
+                        ...item,
+                        data: updateCalendar(lines, 7, formatRule({ frequency: e.target.value })),
+                      })
+                    }
+                  >
+                    {['ONCE', 'DAILY', 'WEEKLY', 'MONTHLY'].map((it) => (
+                      <MenuItem key={it} value={it}>
+                        {t(prefixString('calendar', it.toLowerCase()))}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+                {['WEEKLY', 'MONTHLY'].includes(rule.frequency) && (
                   <FormControl>
-                    <InputLabel>{t('calendarRecurrence')}</InputLabel>
+                    <InputLabel>{t('calendarDays')}</InputLabel>
                     <Select
-                      label={t('calendarRecurrence')}
-                      value={rule.frequency}
+                      multiple
+                      label={t('calendarDays')}
+                      value={rule.by}
                       onChange={(e) =>
                         setItem({
                           ...item,
-                          data: updateCalendar(lines, 7, formatRule({ frequency: e.target.value })),
+                          data: updateCalendar(
+                            lines,
+                            7,
+                            formatRule({ ...rule, by: e.target.value }),
+                          ),
                         })
                       }
                     >
-                      {['ONCE', 'DAILY', 'WEEKLY', 'MONTHLY'].map((it) => (
-                        <MenuItem key={it} value={it}>
-                          {t(prefixString('calendar', it.toLowerCase()))}
-                        </MenuItem>
-                      ))}
+                      {rule.frequency === 'WEEKLY'
+                        ? [
+                            'sunday',
+                            'monday',
+                            'tuesday',
+                            'wednesday',
+                            'thursday',
+                            'friday',
+                            'saturday',
+                          ].map((it) => (
+                            <MenuItem key={it} value={it.substring(0, 2).toUpperCase()}>
+                              {t(prefixString('calendar', it))}
+                            </MenuItem>
+                          ))
+                        : Array.from({ length: 31 }, (_, i) => i + 1).map((it) => (
+                            <MenuItem key={it} value={String(it)}>
+                              {it}
+                            </MenuItem>
+                          ))}
                     </Select>
                   </FormControl>
-                  {['WEEKLY', 'MONTHLY'].includes(rule.frequency) && (
-                    <FormControl>
-                      <InputLabel>{t('calendarDays')}</InputLabel>
-                      <Select
-                        multiple
-                        label={t('calendarDays')}
-                        value={rule.by}
-                        onChange={(e) =>
-                          setItem({
-                            ...item,
-                            data: updateCalendar(
-                              lines,
-                              7,
-                              formatRule({ ...rule, by: e.target.value }),
-                            ),
-                          })
-                        }
-                      >
-                        {rule.frequency === 'WEEKLY'
-                          ? [
-                              'sunday',
-                              'monday',
-                              'tuesday',
-                              'wednesday',
-                              'thursday',
-                              'friday',
-                              'saturday',
-                            ].map((it) => (
-                              <MenuItem key={it} value={it.substring(0, 2).toUpperCase()}>
-                                {t(prefixString('calendar', it))}
-                              </MenuItem>
-                            ))
-                          : Array.from({ length: 31 }, (_, i) => i + 1).map((it) => (
-                              <MenuItem key={it} value={String(it)}>
-                                {it}
-                              </MenuItem>
-                            ))}
-                      </Select>
-                    </FormControl>
-                  )}
-                </>
-              ) : (
-                <FileInput
-                  placeholder={t('sharedSelectFile')}
-                  value={file}
-                  onChange={handleFileChange}
-                />
-              )}
-            </AccordionDetails>
-          </Accordion>
-          <EditAttributesAccordion
+                )}
+              </>
+            ) : (
+              <FileInput
+                placeholder={t('sharedSelectFile')}
+                value={file}
+                onChange={handleFileChange}
+              />
+            )}
+          </FormSection>
+          <AttributesSection
             attributes={item.attributes}
             setAttributes={(attributes) => setItem({ ...item, attributes })}
             definitions={{}}
           />
         </>
       )}
-    </EditItemView>
+    </EditPage>
   );
 };
 
