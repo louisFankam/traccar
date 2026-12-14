@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  useMediaQuery,
   Select,
   MenuItem,
   FormControl,
@@ -10,11 +9,9 @@ import {
   Alert,
   IconButton,
   Tooltip,
-  Typography,
 } from '@mui/material';
 import CountryFlag from 'react-country-flag';
 import { makeStyles } from 'tss-react/mui';
-import { alpha, useTheme } from '@mui/material/styles';
 import VpnLockIcon from '@mui/icons-material/VpnLock';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import { useDispatch, useSelector } from 'react-redux';
@@ -29,65 +26,53 @@ import {
   nativeEnvironment,
   nativePostMessage,
 } from '../common/components/NativeInterface';
-import LogoImage from './LogoImage';
+import AuthHeader from './AuthHeader';
+import getContent from '../landing/content';
 import { useCatch } from '../reactHelper';
 import ServerQrCodeDialog from '../common/components/ServerQrCodeDialog';
 import PasswordField from '../common/components/PasswordField';
 
 const useStyles = makeStyles()((theme) => ({
-  options: {
-    position: 'fixed',
-    top: theme.spacing(2),
-    right: theme.spacing(2),
-    zIndex: 2,
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing(1),
-    padding: theme.spacing(0.5),
-    borderRadius: 999,
-    backgroundColor: alpha(theme.palette.background.paper, 0.9),
-    border: `1px solid ${theme.palette.divider}`,
-    backdropFilter: 'blur(8px)',
-  },
   container: {
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(2),
   },
-  heading: {
+  footer: {
+    marginTop: theme.spacing(1),
     display: 'flex',
     flexDirection: 'column',
-    gap: theme.spacing(0.5),
-    textAlign: 'center',
-    marginBottom: theme.spacing(1),
+    gap: theme.spacing(1.5),
+    fontSize: '0.9375rem',
+    color: theme.palette.text.secondary,
   },
-  extraContainer: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: theme.spacing(4),
-    marginTop: theme.spacing(2),
-  },
-  registerButton: {
-    minWidth: 'unset',
+  forgot: {
+    alignSelf: 'flex-end',
+    marginTop: theme.spacing(-1),
   },
   link: {
     cursor: 'pointer',
+    fontWeight: 600,
+    color: theme.palette.text.primary,
   },
   flag: {
     marginRight: theme.spacing(1),
   },
+  language: {
+    '& .MuiOutlinedInput-notchedOutline': {
+      border: 'none',
+    },
+  },
 }));
 
 const LoginPage = () => {
-  const { classes } = useStyles();
+  const { classes, cx } = useStyles();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const theme = useTheme();
   const t = useTranslation();
 
   const { languages, language, setLocalLanguage } = useLocalization();
+  const text = getContent(language).auth;
   const languageList = Object.entries(languages).map((values) => ({
     code: values[0],
     country: values[1].country,
@@ -181,49 +166,49 @@ const LoginPage = () => {
     }
   }, []);
 
+  const actions = (
+    <>
+      {nativeEnvironment && changeEnabled && (
+        <IconButton onClick={() => navigate('/change-server')}>
+          <Tooltip
+            title={`${t('settingsServer')}: ${window.location.hostname}`}
+            open={showServerTooltip}
+            arrow
+          >
+            <VpnLockIcon />
+          </Tooltip>
+        </IconButton>
+      )}
+      {!nativeEnvironment && (
+        <IconButton onClick={() => setShowQr(true)} aria-label="QR">
+          <QrCode2Icon />
+        </IconButton>
+      )}
+      {languageEnabled && (
+        <FormControl size="small">
+          <Select
+            className={classes.language}
+            value={language}
+            onChange={(e) => setLocalLanguage(e.target.value)}
+          >
+            {languageList.map((it) => (
+              <MenuItem key={it.code} value={it.code}>
+                <span className={classes.flag}>
+                  <CountryFlag countryCode={it.country} svg />
+                </span>
+                {it.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      )}
+    </>
+  );
+
   return (
-    <LoginLayout>
-      <div className={classes.options}>
-        {nativeEnvironment && changeEnabled && (
-          <IconButton color="primary" onClick={() => navigate('/change-server')}>
-            <Tooltip
-              title={`${t('settingsServer')}: ${window.location.hostname}`}
-              open={showServerTooltip}
-              arrow
-            >
-              <VpnLockIcon />
-            </Tooltip>
-          </IconButton>
-        )}
-        {!nativeEnvironment && (
-          <IconButton color="primary" onClick={() => setShowQr(true)}>
-            <QrCode2Icon />
-          </IconButton>
-        )}
-        {languageEnabled && (
-          <FormControl>
-            <Select value={language} onChange={(e) => setLocalLanguage(e.target.value)}>
-              {languageList.map((it) => (
-                <MenuItem key={it.code} value={it.code}>
-                  <span className={classes.flag}>
-                    <CountryFlag countryCode={it.country} svg />
-                  </span>
-                  {it.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        )}
-      </div>
+    <LoginLayout actions={actions}>
       <div className={classes.container}>
-        {useMediaQuery(theme.breakpoints.down('lg')) && (
-          <LogoImage color={theme.palette.primary.main} />
-        )}
-        <div className={classes.heading}>
-          <Typography variant="h5" component="h1">
-            {t('loginTitle')}
-          </Typography>
-        </div>
+        <AuthHeader title={text.loginTitle} subtitle={text.loginSubtitle} />
         {!!announcement && !announcementShown && (
           <Alert severity="info" onClose={() => setAnnouncementShown(true)}>
             {announcement}
@@ -232,17 +217,19 @@ const LoginPage = () => {
         {!openIdForced && (
           <>
             <TextField
+              size="medium"
               required
               error={failed}
               label={t('userEmail')}
               name="email"
+              type="email"
               value={email}
               autoComplete="email"
               autoFocus={!email}
               onChange={(e) => setEmail(e.target.value)}
-              helperText={failed && 'Invalid username or password'}
             />
             <PasswordField
+              size="medium"
               required
               error={failed}
               label={t('userPassword')}
@@ -251,9 +238,11 @@ const LoginPage = () => {
               autoComplete="current-password"
               autoFocus={!!email}
               onChange={(e) => setPassword(e.target.value)}
+              helperText={failed ? text.invalid : undefined}
             />
             {codeEnabled && (
               <TextField
+                size="medium"
                 required
                 error={failed}
                 label={t('loginTotpCode')}
@@ -263,11 +252,20 @@ const LoginPage = () => {
                 onChange={(e) => setCode(e.target.value)}
               />
             )}
+            {emailEnabled && (
+              <Link
+                onClick={() => navigate('/reset-password')}
+                className={cx(classes.link, classes.forgot)}
+                underline="hover"
+                variant="body2"
+              >
+                {text.forgot}
+              </Link>
+            )}
             <Button
               onClick={handlePasswordLogin}
               type="submit"
               variant="contained"
-              color="secondary"
               size="large"
               fullWidth
               disabled={submitting || !email || !password || (codeEnabled && !code)}
@@ -279,8 +277,7 @@ const LoginPage = () => {
         {openIdEnabled && (
           <Button
             onClick={() => handleOpenIdLogin()}
-            variant="contained"
-            color="secondary"
+            variant={openIdForced ? 'contained' : 'outlined'}
             size="large"
             fullWidth
             disabled={submitting}
@@ -288,28 +285,18 @@ const LoginPage = () => {
             {t('loginOpenId')}
           </Button>
         )}
-        {!openIdForced && (
-          <div className={classes.extraContainer}>
-            {registrationEnabled && (
+        {!openIdForced && registrationEnabled && (
+          <div className={classes.footer}>
+            <span>
+              {text.noAccount}{' '}
               <Link
                 onClick={() => navigate('/register')}
                 className={classes.link}
-                underline="none"
-                variant="caption"
+                underline="hover"
               >
-                {t('loginRegister')}
+                {text.createAccount}
               </Link>
-            )}
-            {emailEnabled && (
-              <Link
-                onClick={() => navigate('/reset-password')}
-                className={classes.link}
-                underline="none"
-                variant="caption"
-              >
-                {t('loginReset')}
-              </Link>
-            )}
+            </span>
           </div>
         )}
       </div>

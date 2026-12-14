@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes, useMatch, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import MainPage from './main/MainPage';
-import App from './App';
+import HomeGate from './landing/HomeGate';
 import Loader from './common/components/Loader';
 import { useAsyncTask } from './reactHelper';
 import { devicesActions } from './store';
@@ -134,7 +134,7 @@ const Navigation = () => {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
         <Route path="/change-server" element={<ChangeServerPage />} />
-        <Route path="/" element={<App />}>
+        <Route path="/" element={<HomeGate />}>
           <Route index element={<MainPage />} />
 
           <Route path="position/:id" element={<PositionPage />} />

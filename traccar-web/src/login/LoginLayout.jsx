@@ -1,100 +1,139 @@
-import { useMediaQuery, Paper } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
-import { useTheme, alpha } from '@mui/material/styles';
-import LogoImage from './LogoImage';
+import { useNavigate } from 'react-router-dom';
+import CheckIcon from '@mui/icons-material/Check';
+import { useLocalization } from '../common/components/LocalizationProvider';
+import Brand from '../common/components/Brand';
+import FleetPreview from '../landing/FleetPreview';
+import getContent from '../landing/content';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
     display: 'flex',
-    height: '100%',
+    minHeight: '100%',
     backgroundColor: theme.palette.background.default,
   },
-  sidebar: {
-    position: 'relative',
-    overflow: 'hidden',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    background:
-      theme.palette.mode === 'light'
-        ? 'linear-gradient(155deg, #0C1A14 0%, #0C6B4E 100%)'
-        : 'linear-gradient(155deg, #07100C 0%, #0F513D 100%)',
-    padding: theme.spacing(5, 4),
-    width: theme.dimensions.sidebarWidth,
-    '&::before': {
-      content: '""',
-      position: 'absolute',
-      width: 560,
-      height: 560,
-      borderRadius: '50%',
-      border: `1px solid ${alpha(theme.palette.accent.main, 0.16)}`,
-      top: -220,
-      right: -220,
-    },
-    '&::after': {
-      content: '""',
-      position: 'absolute',
-      width: 380,
-      height: 380,
-      borderRadius: '50%',
-      background: `radial-gradient(circle, ${alpha(theme.palette.accent.main, 0.14)} 0%, transparent 68%)`,
-      bottom: -140,
-      left: -120,
-    },
-    [theme.breakpoints.down('lg')]: {
-      width: theme.dimensions.sidebarWidthTablet,
-      padding: 0,
-    },
-    [theme.breakpoints.down('sm')]: {
-      width: '0px',
-    },
-  },
-  brand: {
-    position: 'relative',
-    zIndex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  paper: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
+  column: {
     flex: 1,
-    position: 'relative',
-    backgroundColor: theme.palette.background.paper,
-    boxShadow:
-      theme.palette.mode === 'light'
-        ? '-2px 0px 24px rgba(12, 26, 20, 0.08)'
-        : '-2px 0px 24px rgba(0, 0, 0, 0.4)',
-    [theme.breakpoints.up('lg')]: {
-      padding: theme.spacing(0, 25, 0, 0),
+    minWidth: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    padding: theme.spacing(3, 4),
+    [theme.breakpoints.down('sm')]: {
+      padding: theme.spacing(2),
     },
+  },
+  top: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing(2),
+    minHeight: 44,
+  },
+  actions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+  },
+  main: {
+    flex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: theme.spacing(4, 0),
   },
   form: {
-    maxWidth: theme.spacing(52),
-    padding: theme.spacing(5),
     width: '100%',
+    maxWidth: 400,
+  },
+  panel: {
+    position: 'relative',
+    flex: '0 0 46%',
+    display: 'none',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    gap: theme.spacing(5),
+    padding: theme.spacing(6, 6),
+    backgroundColor: theme.palette.alwaysDark.main,
+    color: '#EDEBE5',
+    [theme.breakpoints.up('lg')]: {
+      display: 'flex',
+    },
+  },
+  panelTitle: {
+    margin: 0,
+    maxWidth: 440,
+    fontFamily: theme.typography.h1.fontFamily,
+    fontWeight: 600,
+    fontSize: '2.5rem',
+    lineHeight: 1.08,
+    letterSpacing: '-0.03em',
+    textWrap: 'balance',
+  },
+  points: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: theme.spacing(1, 3),
+    margin: theme.spacing(3, 0, 0),
+    padding: 0,
+    listStyle: 'none',
+    color: '#B9B7B1',
+  },
+  point: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    fontSize: '0.9375rem',
+    '& svg': {
+      color: theme.palette.accent.main,
+      fontSize: 18,
+    },
+  },
+  preview: {
+    maxWidth: 560,
   },
 }));
 
-const LoginLayout = ({ children }) => {
+const LoginLayout = ({ children, actions }) => {
   const { classes } = useStyles();
-  const theme = useTheme();
+  const navigate = useNavigate();
+  const { language } = useLocalization();
+  const text = getContent(language);
 
   return (
     <main className={classes.root}>
-      <div className={classes.sidebar}>
-        <div className={classes.brand}>
-          {!useMediaQuery(theme.breakpoints.down('lg')) && (
-            <LogoImage color={theme.palette.sidebar.contrastText} />
-          )}
+      <div className={classes.column}>
+        <div className={classes.top}>
+          <Brand
+            href="/"
+            onClick={(event) => {
+              event.preventDefault();
+              navigate('/');
+            }}
+          />
+          <div className={classes.actions}>{actions}</div>
+        </div>
+        <div className={classes.main}>
+          <form className={classes.form} noValidate>
+            {children}
+          </form>
         </div>
       </div>
-      <Paper className={classes.paper}>
-        <form className={classes.form}>{children}</form>
-      </Paper>
+      <aside className={classes.panel} aria-hidden="true">
+        <div>
+          <h2 className={classes.panelTitle}>{text.auth.panelTitle}</h2>
+          <ul className={classes.points}>
+            {text.auth.panelPoints.map((point) => (
+              <li key={point} className={classes.point}>
+                <CheckIcon />
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={classes.preview}>
+          <FleetPreview text={text.preview} />
+        </div>
+      </aside>
     </main>
   );
 };

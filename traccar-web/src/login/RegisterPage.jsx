@@ -1,15 +1,26 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Button, TextField, Typography, IconButton, InputAdornment } from '@mui/material';
+import {
+  Button,
+  TextField,
+  InputAdornment,
+  Link,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Select,
+} from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import LoginLayout from './LoginLayout';
-import { useTranslation } from '../common/components/LocalizationProvider';
+import AuthHeader from './AuthHeader';
+import getContent from '../landing/content';
+import { useLocalization, useTranslation } from '../common/components/LocalizationProvider';
 import { useCatch, useAsyncTask } from '../reactHelper';
 import { messagesActions, sessionActions } from '../store';
-import BackIcon from '../common/components/BackIcon';
 import PasswordField from '../common/components/PasswordField';
 import TotpQrCodeButton from '../common/components/TotpQrCodeButton';
+import { generateLoginToken } from '../common/components/NativeInterface';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
 const useStyles = makeStyles()((theme) => ({
@@ -18,28 +29,35 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     gap: theme.spacing(2),
   },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
+  footer: {
+    marginTop: theme.spacing(1),
+    fontSize: '0.9375rem',
+    color: theme.palette.text.secondary,
   },
-  title: {
-    fontSize: theme.spacing(3),
-    fontWeight: 500,
-    marginLeft: theme.spacing(1),
-    textTransform: 'uppercase',
+  link: {
+    cursor: 'pointer',
+    fontWeight: 600,
+    color: theme.palette.text.primary,
   },
 }));
+
+const MIN_PASSWORD = 8;
 
 const RegisterPage = () => {
   const { classes } = useStyles();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const t = useTranslation();
+  const { language } = useLocalization();
+  const text = getContent(language).auth;
 
   const server = useSelector((state) => state.session.server);
   const totpForce = useSelector((state) => state.session.server.attributes.totpForce);
+  const admin = server.newServer;
 
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [fleetSize, setFleetSize] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -59,42 +77,94 @@ const RegisterPage = () => {
     event.preventDefault();
     setSubmitting(true);
     try {
+      const body = { name, email, password, totpKey };
+      if (!admin) {
+        body.phone = phone;
+        body.attributes = { vehicleCount: fleetSize };
+      }
       await fetchOrThrow('api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, totpKey }),
+        body: JSON.stringify(body),
       });
-      dispatch(messagesActions.push({ message: t('loginCreated'), severity: 'success' }));
       dispatch(sessionActions.updateServer({ ...server, newServer: false }));
-      navigate('/login');
+      const login = await fetch('api/session', {
+        method: 'POST',
+        body: new URLSearchParams({ email, password }),
+      });
+      if (login.ok) {
+        generateLoginToken();
+        dispatch(sessionActions.updateUser(await login.json()));
+        navigate('/', { replace: true });
+      } else {
+        dispatch(messagesActions.push({ message: t('loginCreated'), severity: 'success' }));
+        navigate('/login');
+      }
     } finally {
       setSubmitting(false);
     }
   });
 
+  if (!admin && !server.registration) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const valid =
+    !!name.trim() &&
+    /(.+)@(.+)\.(.{2,})/.test(email) &&
+    password.length >= MIN_PASSWORD &&
+    (admin || (phone.trim().length >= 6 && !!fleetSize));
+
+  const actions = !admin && <Button onClick={() => navigate('/login')}>{t('loginLogin')}</Button>;
+
   return (
-    <LoginLayout>
+    <LoginLayout actions={actions}>
       <div className={classes.container}>
-        <div className={classes.header}>
-          {!server.newServer && (
-            <IconButton color="primary" onClick={() => navigate('/login')}>
-              <BackIcon />
-            </IconButton>
-          )}
-          <Typography className={classes.title} color="primary">
-            {t('loginRegister')}
-          </Typography>
-        </div>
+        <AuthHeader
+          title={admin ? text.adminTitle : text.registerTitle}
+          subtitle={admin ? text.adminSubtitle : text.registerSubtitle}
+        />
         <TextField
+          size="medium"
           required
-          label={t('sharedName')}
+          label={admin ? t('sharedName') : text.company}
           name="name"
           value={name}
-          autoComplete="name"
+          autoComplete={admin ? 'name' : 'organization'}
           autoFocus
           onChange={(event) => setName(event.target.value)}
         />
+        {!admin && (
+          <>
+            <TextField
+              size="medium"
+              required
+              type="tel"
+              label={text.phone}
+              name="phone"
+              value={phone}
+              autoComplete="tel"
+              onChange={(event) => setPhone(event.target.value)}
+            />
+            <FormControl required size="medium">
+              <InputLabel id="fleet-size-label">{text.fleetSize}</InputLabel>
+              <Select
+                labelId="fleet-size-label"
+                label={text.fleetSize}
+                value={fleetSize}
+                onChange={(event) => setFleetSize(event.target.value)}
+              >
+                {text.fleetOptions.map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </>
+        )}
         <TextField
+          size="medium"
           required
           type="email"
           label={t('userEmail')}
@@ -104,15 +174,18 @@ const RegisterPage = () => {
           onChange={(event) => setEmail(event.target.value)}
         />
         <PasswordField
+          size="medium"
           required
           label={t('userPassword')}
           name="password"
           value={password}
-          autoComplete="current-password"
+          autoComplete="new-password"
+          helperText={text.passwordHint}
           onChange={(event) => setPassword(event.target.value)}
         />
         {totpForce && (
           <TextField
+            size="medium"
             required
             label={t('loginTotpKey')}
             name="totpKey"
@@ -131,19 +204,22 @@ const RegisterPage = () => {
         )}
         <Button
           variant="contained"
-          color="secondary"
+          size="large"
           onClick={handleSubmit}
           type="submit"
-          disabled={
-            submitting ||
-            !name ||
-            !password ||
-            !(server.newServer || /(.+)@(.+)\.(.{2,})/.test(email))
-          }
+          disabled={submitting || !valid}
           fullWidth
         >
-          {t('loginRegister')}
+          {admin ? text.adminTitle : text.createAccount}
         </Button>
+        {!admin && (
+          <div className={classes.footer}>
+            {text.haveAccount}{' '}
+            <Link onClick={() => navigate('/login')} className={classes.link} underline="hover">
+              {t('loginLogin')}
+            </Link>
+          </div>
+        )}
       </div>
     </LoginLayout>
   );

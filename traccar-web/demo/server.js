@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createFleet } from './fleet.js';
 import { eventTypes, geofences, report, sampleEvent } from './reports.js';
@@ -7,19 +8,58 @@ export const demoServer = (server) => {
   const sockets = new WebSocketServer({ noServer: true });
   const settings = {
     id: 1,
-    readonly: true,
+    readonly: !process.env.DEMO_ADMIN,
+    registration: true,
+    emailEnabled: true,
     attributes: {},
   };
   const user = {
     id: 1,
     name: 'Demo',
+    email: 'demo@example.com',
+    administrator: Boolean(process.env.DEMO_ADMIN),
     attributes: {},
   };
+  // The demo starts signed out so the public pages can be reviewed.
+  // Set DEMO_SIGNED_IN=1 to start inside the application.
+  let signedIn = Boolean(process.env.DEMO_SIGNED_IN);
+  const readBody = (request) =>
+    new Promise((resolve) => {
+      let body = '';
+      request.on('data', (chunk) => {
+        body += chunk;
+      });
+      request.on('end', () => resolve(body));
+    });
   server.middlewares.use((request, response, next) => {
     const url = new URL(request.url, 'http://localhost');
     if (!url.pathname.startsWith('/api/')) return next();
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    if (url.pathname === '/api/session' && request.method === 'POST') {
+      signedIn = true;
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify(user));
+      return;
+    }
+    if (url.pathname === '/api/session' && request.method === 'DELETE') {
+      signedIn = false;
+      response.writeHead(204).end();
+      return;
+    }
+    if (url.pathname === '/api/users' && request.method === 'POST') {
+      readBody(request).then((body) => {
+        const { password, ...registration } = JSON.parse(body || '{}');
+        console.log('[demo] registration', password ? '(password hidden)' : '', registration);
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify({ ...user, ...registration, password: undefined }));
+      });
+      return;
+    }
+    if (url.pathname === '/api/password/reset' && request.method === 'POST') {
+      response.writeHead(204).end();
+      return;
+    }
     if (request.method !== 'GET') {
       response.writeHead(403).end('This demo is read-only.');
       return;
@@ -31,6 +71,10 @@ export const demoServer = (server) => {
         data = settings;
         break;
       case '/api/session':
+        if (!signedIn) {
+          response.writeHead(404).end('Not signed in.');
+          return;
+        }
         data = user;
         break;
       case '/api/devices':

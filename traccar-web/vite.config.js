@@ -28,10 +28,10 @@ export default defineConfig(() => ({
         globPatterns: ['**/*.{js,css,html,ttf,woff,woff2,mp3}'],
       },
       manifest: {
-        short_name: 'SoamTrak',
-        name: 'SoamTrak — Supervision GPS multi-marque',
-        theme_color: '#0C6B4E',
-        background_color: '#F2F4F1',
+        short_name: 'SoamTrack',
+        name: 'SoamTrack — Suivi GPS de flotte',
+        theme_color: '#15171C',
+        background_color: '#F6F4EF',
         icons: [
           {
             src: 'pwa-64x64.png',

@@ -6,28 +6,21 @@ body {
 body {
   margin: 0;
   padding: 0;
-  background: #f2f4f1;
-  color: #101915;
-  font-family: 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: #f6f4ef;
+  color: #15171c;
+  font-family: 'Instrument Sans Variable', 'Segoe UI', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: #d8f34e;
-  color: #0c1a14;
+  background: #f2a20c;
+  color: #15171c;
 }
 
 input::placeholder,
 textarea::placeholder {
   opacity: 0.7;
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    background: #0b120f;
-    color: #e8f0eb;
-  }
 }
 
 .root {

@@ -10,8 +10,8 @@ export default {
         MozOsxFontSmoothing: 'grayscale',
       },
       '::selection': {
-        backgroundColor: '#D8F34E',
-        color: '#0C1A14',
+        backgroundColor: '#F2A20C',
+        color: '#15171C',
       },
       '*::-webkit-scrollbar': {
         width: 10,
@@ -31,7 +31,7 @@ export default {
       '@media print': {
         body: {
           backgroundColor: '#FFFFFF',
-          color: '#101915',
+          color: '#15171C',
         },
       },
     },
@@ -160,10 +160,10 @@ export default {
         backgroundColor: theme.palette.background.paper,
         borderRadius: 10,
         '& .MuiOutlinedInput-notchedOutline': {
-          borderColor: theme.palette.divider,
+          borderColor: alpha(theme.palette.text.primary, 0.2),
         },
         '&:hover .MuiOutlinedInput-notchedOutline': {
-          borderColor: alpha(theme.palette.primary.main, 0.55),
+          borderColor: alpha(theme.palette.text.primary, 0.45),
         },
         '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
           borderColor: theme.palette.primary.main,

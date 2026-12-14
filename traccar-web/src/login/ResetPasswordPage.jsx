@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Button, TextField, Typography, IconButton } from '@mui/material';
+import { Button, TextField } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import LoginLayout from './LoginLayout';
-import { useTranslation } from '../common/components/LocalizationProvider';
+import { useLocalization, useTranslation } from '../common/components/LocalizationProvider';
 import { messagesActions } from '../store';
 import { useCatch } from '../reactHelper';
-import BackIcon from '../common/components/BackIcon';
+import AuthHeader from './AuthHeader';
+import getContent from '../landing/content';
 import PasswordField from '../common/components/PasswordField';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 
@@ -17,15 +18,9 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     gap: theme.spacing(2),
   },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: theme.spacing(3),
-    fontWeight: 500,
-    marginLeft: theme.spacing(1),
-    textTransform: 'uppercase',
+  back: {
+    alignSelf: 'flex-start',
+    marginTop: theme.spacing(1),
   },
 }));
 
@@ -34,6 +29,8 @@ const ResetPasswordPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const t = useTranslation();
+  const { language } = useLocalization();
+  const text = getContent(language).auth;
 
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
@@ -74,43 +71,46 @@ const ResetPasswordPage = () => {
   return (
     <LoginLayout>
       <div className={classes.container}>
-        <div className={classes.header}>
-          <IconButton color="primary" onClick={() => navigate('/login')}>
-            <BackIcon />
-          </IconButton>
-          <Typography className={classes.title} color="primary">
-            {t('loginReset')}
-          </Typography>
-        </div>
+        <AuthHeader
+          title={token ? text.newPasswordTitle : text.resetTitle}
+          subtitle={token ? text.newPasswordSubtitle : text.resetSubtitle}
+        />
         {!token ? (
           <TextField
+            size="medium"
             required
             type="email"
             label={t('userEmail')}
             name="email"
             value={email}
             autoComplete="email"
+            autoFocus
             onChange={(event) => setEmail(event.target.value)}
           />
         ) : (
           <PasswordField
+            size="medium"
             required
             label={t('userPassword')}
             name="password"
             value={password}
             autoComplete="new-password"
+            autoFocus
             onChange={(event) => setPassword(event.target.value)}
           />
         )}
         <Button
           variant="contained"
-          color="secondary"
+          size="large"
           type="submit"
           onClick={handleSubmit}
           disabled={submitting || (!/(.+)@(.+)\.(.{2,})/.test(email) && !password)}
           fullWidth
         >
-          {t('loginReset')}
+          {token ? text.update : text.send}
+        </Button>
+        <Button className={classes.back} onClick={() => navigate('/login')}>
+          {text.back}
         </Button>
       </div>
     </LoginLayout>

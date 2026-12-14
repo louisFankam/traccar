@@ -12,7 +12,7 @@ const TotpQrCodeButton = ({ email, totpKey }) => {
     return null;
   }
 
-  const issuer = encodeURIComponent(title || 'SoamTrak');
+  const issuer = encodeURIComponent(title || 'SoamTrack');
   const account = encodeURIComponent(email);
   const secret = encodeURIComponent(totpKey);
   const uri = `otpauth://totp/${issuer}:${account}?secret=${secret}&issuer=${issuer}`;
