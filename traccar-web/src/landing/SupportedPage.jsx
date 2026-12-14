@@ -1,5 +1,14 @@
-import { useDeferredValue, useMemo, useState } from 'react';
-import { Button, InputAdornment, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import {
+  InputAdornment,
+  MenuItem,
+  Pagination,
+  Select,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  useMediaQuery,
+} from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import { makeStyles } from 'tss-react/mui';
 import { useLocalization } from '../common/components/LocalizationProvider';
@@ -8,7 +17,7 @@ import getContent from './content';
 import devices from './data/devices.json';
 import protocols from './data/protocols.json';
 
-const PAGE_SIZE = 60;
+const PAGE_SIZES = [25, 50, 100];
 
 const useStyles = makeStyles()((theme) => ({
   container: {
@@ -48,6 +57,7 @@ const useStyles = makeStyles()((theme) => ({
     maxWidth: 560,
   },
   count: {
+    scrollMarginTop: 92,
     marginBottom: theme.spacing(1.5),
     fontSize: '0.875rem',
     color: theme.palette.text.secondary,
@@ -107,8 +117,51 @@ const useStyles = makeStyles()((theme) => ({
     color: theme.palette.text.secondary,
     lineHeight: 1.6,
   },
-  more: {
-    marginTop: theme.spacing(2),
+  letters: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: theme.spacing(0.5),
+    marginBottom: theme.spacing(2),
+  },
+  letter: {
+    minWidth: 32,
+    height: 32,
+    padding: theme.spacing(0, 1),
+    border: `1px solid transparent`,
+    borderRadius: 8,
+    background: 'none',
+    font: 'inherit',
+    fontSize: '0.8125rem',
+    fontWeight: 500,
+    color: theme.palette.text.secondary,
+    cursor: 'pointer',
+    '&:hover': {
+      backgroundColor: theme.palette.background.raised,
+      color: theme.palette.text.primary,
+    },
+  },
+  letterActive: {
+    backgroundColor: theme.palette.text.primary,
+    color: theme.palette.background.default,
+    '&:hover': {
+      backgroundColor: theme.palette.text.primary,
+      color: theme.palette.background.default,
+    },
+  },
+  footerBar: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing(2),
+    marginTop: theme.spacing(2.5),
+  },
+  perPage: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    fontSize: '0.875rem',
+    color: theme.palette.text.secondary,
   },
   help: {
     marginTop: theme.spacing(6),
@@ -137,6 +190,11 @@ const useStyles = makeStyles()((theme) => ({
   },
 }));
 
+const byName = (a, b) => a[0].localeCompare(b[0], 'en', { numeric: true, sensitivity: 'base' });
+const sortedDevices = [...devices].sort(byName);
+const initial = (name) => (/^[a-z]/i.test(name) ? name[0].toUpperCase() : '#');
+const letters = [...new Set(sortedDevices.map(([name]) => initial(name)))].sort();
+
 const modelCount = protocols.reduce((counts, [name]) => {
   counts[name] = 0;
   return counts;
@@ -155,31 +213,52 @@ const matches = (query, ...fields) => {
 };
 
 const SupportedPage = () => {
-  const { classes } = useStyles();
+  const { classes, cx } = useStyles();
   const { language } = useLocalization();
   const text = getContent(language).supported;
 
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('models');
-  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [letter, setLetter] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+  const topRef = useRef(null);
+  const compact = useMediaQuery((theme) => theme.breakpoints.down('sm'));
   const deferredQuery = useDeferredValue(query);
 
   const rows = useMemo(
     () =>
       tab === 'models'
-        ? devices.filter(([name, protocol]) => matches(deferredQuery, name, protocol))
+        ? sortedDevices.filter(
+            ([name, protocol]) =>
+              (!letter || initial(name) === letter) && matches(deferredQuery, name, protocol),
+          )
         : protocols.filter(([name, port]) => matches(deferredQuery, name, port)),
-    [tab, deferredQuery],
+    [tab, deferredQuery, letter],
   );
-  const visible = rows.slice(0, limit);
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const current = Math.min(page, pageCount);
+  const start = (current - 1) * pageSize;
+  const visible = rows.slice(start, start + pageSize);
 
   const changeQuery = (value) => {
     setQuery(value);
-    setLimit(PAGE_SIZE);
+    setPage(1);
+  };
+
+  const changeLetter = (value) => {
+    setLetter(value);
+    setPage(1);
+  };
+
+  const goTo = (value) => {
+    setPage(value);
+    topRef.current?.scrollIntoView({ block: 'start' });
   };
 
   const pickProtocol = (protocol) => {
     setTab('models');
+    setLetter('');
     changeQuery(protocol);
   };
 
@@ -218,7 +297,8 @@ const SupportedPage = () => {
             onChange={(event, value) => {
               if (value) {
                 setTab(value);
-                setLimit(PAGE_SIZE);
+                setLetter('');
+                setPage(1);
               }
             }}
           >
@@ -227,8 +307,26 @@ const SupportedPage = () => {
           </ToggleButtonGroup>
         </div>
 
-        <div className={classes.count} aria-live="polite">
-          {text.results(rows.length)}
+        {tab === 'models' && (
+          <div className={classes.letters}>
+            {['', ...letters].map((value) => (
+              <button
+                key={value || 'all'}
+                type="button"
+                className={cx(classes.letter, letter === value && classes.letterActive)}
+                aria-pressed={letter === value}
+                onClick={() => changeLetter(value)}
+              >
+                {value || text.all}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div ref={topRef} className={classes.count} aria-live="polite">
+          {rows.length > 0
+            ? `${text.results(rows.length)}, ${text.range(start + 1, start + visible.length, rows.length)}`
+            : text.results(0)}
         </div>
 
         <div className={classes.tableWrap}>
@@ -282,15 +380,39 @@ const SupportedPage = () => {
           )}
         </div>
 
-        {rows.length > limit && (
-          <Button
-            className={classes.more}
-            variant="outlined"
-            color="primary"
-            onClick={() => setLimit(limit + PAGE_SIZE)}
-          >
-            {text.more}
-          </Button>
+        {rows.length > PAGE_SIZES[0] && (
+          <div className={classes.footerBar}>
+            <Pagination
+              count={pageCount}
+              page={current}
+              onChange={(event, value) => goTo(value)}
+              siblingCount={compact ? 0 : 1}
+              boundaryCount={1}
+              shape="rounded"
+              showFirstButton={!compact}
+              showLastButton={!compact}
+              getItemAriaLabel={(type, itemPage) =>
+                type === 'page' ? `${text.page} ${itemPage}` : type
+              }
+            />
+            <label className={classes.perPage}>
+              {text.perPage}
+              <Select
+                size="small"
+                value={pageSize}
+                onChange={(event) => {
+                  setPageSize(event.target.value);
+                  setPage(1);
+                }}
+              >
+                {PAGE_SIZES.map((size) => (
+                  <MenuItem key={size} value={size}>
+                    {size}
+                  </MenuItem>
+                ))}
+              </Select>
+            </label>
+          </div>
         )}
 
         <div className={classes.help}>

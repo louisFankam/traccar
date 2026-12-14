@@ -111,7 +111,10 @@ const fr = {
     results: (count) => `${count} ${count > 1 ? 'résultats' : 'résultat'}`,
     empty:
       'Aucun résultat. Beaucoup de boîtiers vendus sous une autre marque utilisent un protocole de la liste : essayez de chercher par protocole.',
-    more: 'Afficher plus',
+    range: (from, to, total) => `${from} à ${to} sur ${total}`,
+    perPage: 'Par page',
+    all: 'Tous',
+    page: 'Page',
     howTitle: 'Pour connecter votre boîtier',
     howText: (host) =>
       `Réglez le serveur du boîtier sur ${host} et le port indiqué dans la colonne Port. Le manuel du boîtier donne la commande SMS pour le faire.`,
@@ -256,7 +259,10 @@ const en = {
     results: (count) => `${count} ${count > 1 ? 'results' : 'result'}`,
     empty:
       'No result. Many trackers sold under another brand use a protocol from the list: try searching by protocol.',
-    more: 'Show more',
+    range: (from, to, total) => `${from} to ${to} of ${total}`,
+    perPage: 'Per page',
+    all: 'All',
+    page: 'Page',
     howTitle: 'To connect your tracker',
     howText: (host) =>
       `Set the tracker server to ${host} and the port shown in the Port column. The tracker manual gives the SMS command to do it.`,
