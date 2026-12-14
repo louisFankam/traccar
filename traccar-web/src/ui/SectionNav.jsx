@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ButtonBase } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -75,9 +76,19 @@ const useStyles = makeStyles()((theme) => ({
 const SectionNav = ({ section }) => {
   const { classes, cx } = useStyles();
   const groups = useSectionGroups(section);
+  const navRef = useRef(null);
+
+  // On phones the pills scroll sideways: bring the current section into view.
+  useEffect(() => {
+    const current = navRef.current?.querySelector('[aria-current="page"]');
+    if (current && navRef.current.scrollWidth > navRef.current.clientWidth) {
+      navRef.current.scrollLeft =
+        current.offsetLeft - navRef.current.clientWidth / 2 + current.clientWidth / 2;
+    }
+  }, [groups]);
 
   return (
-    <nav className={classes.nav}>
+    <nav className={classes.nav} ref={navRef}>
       {groups.map((group, index) => (
         <div key={index} className={classes.group}>
           {group.map(({ key, label, to, Icon, active }) => {

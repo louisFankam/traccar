@@ -30,6 +30,9 @@ const useStyles = makeStyles()((theme) => ({
     alignSelf: 'start',
     position: 'sticky',
     top: theme.spacing(4),
+    [theme.breakpoints.down('md')]: {
+      position: 'static',
+    },
     '@media print': { display: 'none' },
   },
   main: {
