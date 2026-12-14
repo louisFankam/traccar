@@ -109,16 +109,15 @@ const FleetToolbar = ({
           },
         }}
       />
-      <Tooltip title={t('sharedFilterMap')}>
-        <IconButton
-          className={classes.button}
-          onClick={(event) => setAnchorEl(event.currentTarget)}
-        >
-          <Badge color="warning" variant="dot" invisible={!filtered}>
-            <TuneIcon fontSize="small" />
-          </Badge>
-        </IconButton>
-      </Tooltip>
+      <IconButton
+        className={classes.button}
+        onClick={(event) => setAnchorEl(event.currentTarget)}
+        aria-label={t('sharedSortBy')}
+      >
+        <Badge color="warning" variant="dot" invisible={!filtered}>
+          <TuneIcon fontSize="small" />
+        </Badge>
+      </IconButton>
       <Tooltip
         open={!deviceReadonly && empty}
         title={t('deviceRegisterFirst')}

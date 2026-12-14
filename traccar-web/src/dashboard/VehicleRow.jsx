@@ -13,6 +13,8 @@ import { useAdministrator } from '../common/util/permissions';
 import { useAttributePreference } from '../common/util/preferences';
 import EngineIcon from '../resources/images/data/engine.svg?react';
 import mediaUrl from '../common/util/mediaUrl';
+import GeofencesValue from '../common/components/GeofencesValue';
+import DriverValue from '../common/components/DriverValue';
 import StatusDot from './StatusDot';
 
 dayjs.extend(relativeTime);
@@ -130,7 +132,10 @@ const VehicleRow = ({ devices, index, style }) => {
 
   const admin = useAdministrator();
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
-  const speedUnit = useAttributePreference('speedUnit', 'kmh');
+  const speedUnit = useAttributePreference('speedUnit');
+
+  const devicePrimary = useAttributePreference('devicePrimary', 'name');
+  const deviceSecondary = useAttributePreference('deviceSecondary', '');
 
   const item = devices[index];
   const position = useSelector((state) => state.session.positions[item.id]);
@@ -146,6 +151,21 @@ const VehicleRow = ({ devices, index, style }) => {
       : dayjs(item.lastUpdate).fromNow();
 
   const attributes = position?.attributes || {};
+
+  const fieldValue = (field) => {
+    if (field === 'geofenceIds') {
+      return position?.geofenceIds?.length ? (
+        <GeofencesValue geofenceIds={position.geofenceIds} />
+      ) : null;
+    }
+    if (field === 'driverUniqueId') {
+      return attributes.driverUniqueId ? (
+        <DriverValue driverUniqueId={attributes.driverUniqueId} />
+      ) : null;
+    }
+    return item[field];
+  };
+  const secondary = deviceSecondary ? fieldValue(deviceSecondary) : null;
   const hasIgnition = Object.hasOwn(attributes, 'ignition');
   const battery = attributes.batteryLevel;
 
@@ -165,8 +185,9 @@ const VehicleRow = ({ devices, index, style }) => {
           />
         </span>
         <span className={classes.text}>
-          <span className={classes.name}>{item.name}</span>
+          <span className={classes.name}>{fieldValue(devicePrimary) ?? item.name}</span>
           <span className={classes.meta}>
+            {secondary && <span>{secondary}</span>}
             <StatusDot status={item.status} live={moving} />
             <span>{status}</span>
             {moving && (

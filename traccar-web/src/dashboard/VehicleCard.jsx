@@ -174,7 +174,7 @@ const VehicleCard = ({ deviceId, position, onClose }) => {
     'positionItems',
     'fixTime,address,speed,totalDistance',
   );
-  const speedUnit = useAttributePreference('speedUnit', 'kmh');
+  const speedUnit = useAttributePreference('speedUnit');
   const navigationAppLink = useAttributePreference('navigationAppLink');
   const navigationAppTitle = useAttributePreference('navigationAppTitle');
 

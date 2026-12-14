@@ -68,8 +68,8 @@ const FleetStats = ({ filter, setFilter }) => {
     {
       key: 'offline',
       label: t('deviceStatusOffline'),
-      count: count('offline'),
-      statuses: ['offline'],
+      count: count('offline') + count('unknown'),
+      statuses: ['offline', 'unknown'],
       status: 'offline',
     },
   ];

@@ -35,6 +35,12 @@ export default () => {
   const disableReports = useRestriction('disableReports');
   const manager = useManager();
   const user = useSelector((state) => state.session.user);
+  const devices = useSelector((state) => state.devices.items);
+  const selectedId = useSelector((state) => state.devices.selectedId);
+
+  // Reports open on the selected vehicle, or on the only one there is.
+  const deviceIds = Object.keys(devices);
+  const reportDeviceId = selectedId ?? (deviceIds.length === 1 ? deviceIds[0] : null);
 
   // Short labels fit under the icons; other languages use the full translations.
   const fr = language === 'fr';
@@ -56,7 +62,10 @@ export default () => {
     },
     !disableReports && {
       key: 'reports',
-      to: '/reports/combined',
+      to:
+        reportDeviceId != null
+          ? `/reports/combined?deviceId=${reportDeviceId}`
+          : '/reports/combined',
       label: t('reportTitle'),
       Icon: BarChartOutlinedIcon,
     },

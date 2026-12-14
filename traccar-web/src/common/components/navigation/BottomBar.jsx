@@ -77,8 +77,9 @@ const BottomBar = () => {
 
   const [anchorEl, setAnchorEl] = useState(null);
 
-  // Five slots at most on a phone: the main sections plus the account.
-  const shown = items.filter((item) => item.key !== 'users').slice(0, 4);
+  // Four sections fit next to the account button; the others live in the account menu.
+  const shown = items.slice(0, 4);
+  const extra = items.slice(4);
 
   return (
     <nav className={classes.root} aria-label="SoamTrack">
@@ -103,7 +104,10 @@ const BottomBar = () => {
         </ButtonBase>
       ))}
       <ButtonBase
-        className={cx(classes.item, current === 'account' && classes.active)}
+        className={cx(
+          classes.item,
+          (current === 'account' || extra.some((item) => item.key === current)) && classes.active,
+        )}
         onClick={(event) => setAnchorEl(event.currentTarget)}
       >
         <span className={cx(classes.pill, 'pill')}>
@@ -112,6 +116,7 @@ const BottomBar = () => {
         <span className={classes.label}>{user?.name?.split(' ')[0]}</span>
       </ButtonBase>
       <AccountMenu
+        extra={extra}
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}

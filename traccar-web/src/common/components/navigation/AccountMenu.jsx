@@ -1,4 +1,4 @@
-import { Menu, MenuItem, Divider, Typography } from '@mui/material';
+import { Menu, MenuItem, Divider, ListItemIcon, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -31,7 +31,7 @@ export const userInitials = (user) => {
   return letters.toUpperCase();
 };
 
-const AccountMenu = ({ anchorEl, onClose, anchorOrigin, transformOrigin }) => {
+const AccountMenu = ({ anchorEl, onClose, anchorOrigin, transformOrigin, extra = [] }) => {
   const { classes } = useStyles();
   const t = useTranslation();
   const navigate = useNavigate();
@@ -57,6 +57,21 @@ const AccountMenu = ({ anchorEl, onClose, anchorOrigin, transformOrigin }) => {
         </Typography>
       </div>
       <Divider />
+      {extra.map(({ key, to, label, Icon }) => (
+        <MenuItem
+          key={key}
+          onClick={() => {
+            onClose();
+            navigate(to);
+          }}
+        >
+          <ListItemIcon>
+            <Icon fontSize="small" />
+          </ListItemIcon>
+          {label}
+        </MenuItem>
+      ))}
+      {extra.length > 0 && <Divider />}
       {!readonly && (
         <MenuItem
           onClick={() => {

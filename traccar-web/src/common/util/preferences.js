@@ -1,5 +1,8 @@
 import { useSelector } from 'react-redux';
 
+// Defaults for SoamTrack when neither the user nor the server sets a value.
+const appDefaults = { speedUnit: 'kmh' };
+
 const containsProperty = (object, key) => object?.hasOwnProperty(key) && object[key] !== null;
 
 export const usePreference = (key, defaultValue) =>
@@ -31,7 +34,7 @@ export const useAttributePreference = (key, defaultValue) =>
       if (containsProperty(state.session.user?.attributes, key)) {
         return state.session.user.attributes[key];
       }
-      return defaultValue;
+      return defaultValue ?? appDefaults[key];
     }
     if (containsProperty(state.session.user?.attributes, key)) {
       return state.session.user.attributes[key];
@@ -39,5 +42,5 @@ export const useAttributePreference = (key, defaultValue) =>
     if (containsProperty(state.session.server?.attributes, key)) {
       return state.session.server.attributes[key];
     }
-    return defaultValue;
+    return defaultValue ?? appDefaults[key];
   });

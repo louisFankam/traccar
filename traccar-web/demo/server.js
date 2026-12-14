@@ -56,6 +56,11 @@ export const demoServer = (server) => {
       });
       return;
     }
+    if (/^\/api\/users\/\d+$/.test(url.pathname) && request.method === 'PUT') {
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify(user));
+      return;
+    }
     if (url.pathname === '/api/password/reset' && request.method === 'POST') {
       response.writeHead(204).end();
       return;
