@@ -42,6 +42,7 @@ const CommandsPage = lazy(() => import('./settings/CommandsPage'));
 const CommandPage = lazy(() => import('./settings/CommandPage'));
 const DeviceStatisticsPage = lazy(() => import('./reports/DeviceStatisticsPage'));
 const StatisticsPage = lazy(() => import('./reports/StatisticsPage'));
+const SupportedPage = lazy(() => import('./landing/SupportedPage'));
 const LoginPage = lazy(() => import('./login/LoginPage'));
 const RegisterPage = lazy(() => import('./login/RegisterPage'));
 const UnsubscribePage = lazy(() => import('./login/UnsubscribePage'));
@@ -129,6 +130,7 @@ const Navigation = () => {
   return (
     <Suspense fallback={<Loader />}>
       <Routes>
+        <Route path="/supported" element={<SupportedPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />

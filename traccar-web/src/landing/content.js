@@ -1,5 +1,10 @@
 const fr = {
-  nav: { features: 'Fonctionnalités', how: 'Comment ça marche', faq: 'Questions' },
+  nav: {
+    features: 'Fonctionnalités',
+    how: 'Comment ça marche',
+    supported: 'Boîtiers compatibles',
+    faq: 'Questions',
+  },
   login: 'Se connecter',
   register: 'Créer un compte gratuit',
   hero: {
@@ -96,6 +101,23 @@ const fr = {
     title: 'Prêt à voir vos véhicules sur la carte ?',
     text: 'Créez votre compte et ajoutez votre premier véhicule en quelques minutes.',
   },
+  supported: {
+    title: 'Boîtiers GPS compatibles',
+    intro: (models, protocols) =>
+      `SoamTrack reconnaît ${protocols} protocoles et ${models} modèles de boîtiers. Cherchez le vôtre par marque, modèle ou protocole.`,
+    search: 'Rechercher une marque, un modèle ou un protocole',
+    tabs: { models: 'Modèles', protocols: 'Protocoles' },
+    columns: { model: 'Modèle', protocol: 'Protocole', port: 'Port', devices: 'Modèles' },
+    results: (count) => `${count} ${count > 1 ? 'résultats' : 'résultat'}`,
+    empty:
+      'Aucun résultat. Beaucoup de boîtiers vendus sous une autre marque utilisent un protocole de la liste : essayez de chercher par protocole.',
+    more: 'Afficher plus',
+    howTitle: 'Pour connecter votre boîtier',
+    howText: (host) =>
+      `Réglez le serveur du boîtier sur ${host} et le port indiqué dans la colonne Port. Le manuel du boîtier donne la commande SMS pour le faire.`,
+    source: 'Liste établie à partir du projet open source Traccar (traccar.org/devices).',
+    back: 'Retour à l’accueil',
+  },
   footer: { rights: 'Tous droits réservés.' },
   auth: {
     panelTitle: 'Tous vos véhicules, sur une seule carte.',
@@ -127,7 +149,7 @@ const fr = {
 };
 
 const en = {
-  nav: { features: 'Features', how: 'How it works', faq: 'FAQ' },
+  nav: { features: 'Features', how: 'How it works', supported: 'Supported trackers', faq: 'FAQ' },
   login: 'Sign in',
   register: 'Create a free account',
   hero: {
@@ -223,6 +245,23 @@ const en = {
   cta: {
     title: 'Ready to see your vehicles on the map?',
     text: 'Create your account and add your first vehicle in a few minutes.',
+  },
+  supported: {
+    title: 'Supported GPS trackers',
+    intro: (models, protocols) =>
+      `SoamTrack recognises ${protocols} protocols and ${models} tracker models. Search for yours by brand, model or protocol.`,
+    search: 'Search a brand, a model or a protocol',
+    tabs: { models: 'Models', protocols: 'Protocols' },
+    columns: { model: 'Model', protocol: 'Protocol', port: 'Port', devices: 'Models' },
+    results: (count) => `${count} ${count > 1 ? 'results' : 'result'}`,
+    empty:
+      'No result. Many trackers sold under another brand use a protocol from the list: try searching by protocol.',
+    more: 'Show more',
+    howTitle: 'To connect your tracker',
+    howText: (host) =>
+      `Set the tracker server to ${host} and the port shown in the Port column. The tracker manual gives the SMS command to do it.`,
+    source: 'List built from the open source Traccar project (traccar.org/devices).',
+    back: 'Back to home',
   },
   footer: { rights: 'All rights reserved.' },
   auth: {
