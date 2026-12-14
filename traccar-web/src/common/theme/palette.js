@@ -58,11 +58,6 @@ const light = {
   alwaysDark: {
     main: '#14161B',
   },
-  sidebar: {
-    main: '#14161B',
-    contrastText: '#E9E7E1',
-    muted: '#8B8E95',
-  },
   accent: {
     main: '#F2A20C',
     contrastText: '#15171C',
@@ -128,11 +123,6 @@ const dark = {
   },
   alwaysDark: {
     main: '#14161B',
-  },
-  sidebar: {
-    main: '#0A0B0E',
-    contrastText: '#E9E7E1',
-    muted: '#7B7E85',
   },
   accent: {
     main: '#F2A20C',

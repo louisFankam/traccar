@@ -1,16 +1,8 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  AppBar,
-  Button,
-  Container,
-  List,
-  ListItem,
-  ListItemText,
-  Skeleton,
-  Toolbar,
-  Typography,
-} from '@mui/material';
+import { Button, List, ListItem, ListItemText, Skeleton } from '@mui/material';
+import LoginLayout from './LoginLayout';
+import AuthHeader from './AuthHeader';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { useAsyncTask, useCatch } from '../reactHelper';
 import { prefixString } from '../common/util/stringUtils';
@@ -37,33 +29,30 @@ const UnsubscribePage = () => {
   });
 
   return (
-    <main>
-      <AppBar position="static" color="inherit">
-        <Toolbar>
-          <Typography variant="h6">{t('sharedNotifications')}</Typography>
-        </Toolbar>
-      </AppBar>
-      <Container maxWidth="xs">
-        <List>
-          {items === null
-            ? Array.from({ length: 3 }, (_, i) => (
-                <ListItem key={i}>
-                  <ListItemText primary={<Skeleton />} />
-                </ListItem>
-              ))
-            : items.map((item) => (
-                <ListItem
-                  key={item.id}
-                  secondaryAction={
-                    <Button onClick={() => handleRemove(item.id)}>{t('sharedRemove')}</Button>
-                  }
-                >
-                  <ListItemText primary={item.description || t(prefixString('event', item.type))} />
-                </ListItem>
-              ))}
-        </List>
-      </Container>
-    </main>
+    <LoginLayout>
+      <AuthHeader title={t('sharedNotifications')} />
+      <List disablePadding>
+        {items === null
+          ? Array.from({ length: 3 }, (_, i) => (
+              <ListItem key={i} divider>
+                <ListItemText primary={<Skeleton />} />
+              </ListItem>
+            ))
+          : items.map((item) => (
+              <ListItem
+                key={item.id}
+                divider
+                secondaryAction={
+                  <Button color="error" onClick={() => handleRemove(item.id)}>
+                    {t('sharedRemove')}
+                  </Button>
+                }
+              >
+                <ListItemText primary={item.description || t(prefixString('event', item.type))} />
+              </ListItem>
+            ))}
+      </List>
+    </LoginLayout>
   );
 };
 

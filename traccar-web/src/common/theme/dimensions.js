@@ -1,17 +1,8 @@
 export default {
-  sidebarWidth: '28%',
-  sidebarWidthTablet: '52px',
-  drawerWidthDesktop: '360px',
-  drawerWidthTablet: '320px',
-  drawerHeightPhone: '250px',
-  filterFormWidth: '160px',
   eventsDrawerWidth: '320px',
   bottomBarHeight: 60,
   navRailWidth: 88,
   fleetPanelWidth: '392px',
   popupMapOffset: 300,
-  popupMaxWidth: 288,
-  popupImageHeight: 144,
-  cardContentMaxHeight: '40vh',
   qrCodeSize: 192,
 };

@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import VpnLockIcon from '@mui/icons-material/VpnLock';
 import { makeStyles } from 'tss-react/mui';
 import {
   Autocomplete,
   Button,
-  Container,
   createFilterOptions,
   Dialog,
   DialogActions,
@@ -16,6 +14,8 @@ import { useNavigate } from 'react-router-dom';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import Loader from '../common/components/Loader';
+import LoginLayout from './LoginLayout';
+import AuthHeader from './AuthHeader';
 import { messagesActions } from '../store';
 
 const currentServer = document.baseURI;
@@ -32,26 +32,13 @@ const officialServers = [
 ].filter((value, index, self) => self.indexOf(value) === index);
 
 const useStyles = makeStyles()((theme) => ({
-  icon: {
-    textAlign: 'center',
-    fontSize: '10rem',
-    color: theme.palette.neutral.main,
-  },
-  container: {
-    textAlign: 'center',
-    padding: theme.spacing(5, 3),
-  },
   field: {
-    margin: theme.spacing(3, 0),
+    margin: theme.spacing(0, 0, 3),
   },
   buttons: {
-    marginTop: theme.spacing(2),
-    marginBottom: theme.spacing(2),
     display: 'flex',
-    justifyContent: 'space-evenly',
-    '& > *': {
-      flexBasis: '30%',
-    },
+    flexWrap: 'wrap',
+    gap: theme.spacing(1.5),
   },
   scannerVideo: {
     width: '100%',
@@ -109,9 +96,9 @@ const ChangeServerPage = () => {
   }
 
   return (
-    <>
-      <Container maxWidth="xs" className={classes.container}>
-        <VpnLockIcon className={classes.icon} />
+    <LoginLayout>
+      <AuthHeader title={t('settingsServer')} />
+      <div>
         <Autocomplete
           freeSolo
           className={classes.field}
@@ -131,7 +118,7 @@ const ChangeServerPage = () => {
           filterOptions={filter}
         />
         <div className={classes.buttons}>
-          <Button color="primary" variant="outlined" onClick={() => navigate(-1)}>
+          <Button color="inherit" variant="outlined" onClick={() => navigate(-1)}>
             {t('sharedCancel')}
           </Button>
           {Boolean(navigator?.mediaDevices?.getUserMedia) && (
@@ -150,7 +137,7 @@ const ChangeServerPage = () => {
             {t('sharedSave')}
           </Button>
         </div>
-      </Container>
+      </div>
 
       <Dialog fullWidth maxWidth="sm" open={scannerOpen} onClose={() => setScannerOpen(false)}>
         <DialogContent>
@@ -165,7 +152,7 @@ const ChangeServerPage = () => {
           <Button onClick={() => setScannerOpen(false)}>{t('sharedCancel')}</Button>
         </DialogActions>
       </Dialog>
-    </>
+    </LoginLayout>
   );
 };
 
