@@ -2,7 +2,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMediaQuery, useTheme } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
-import BottomMenu from './common/components/BottomMenu';
+import NavRail from './common/components/navigation/NavRail';
+import BottomBar from './common/components/navigation/BottomBar';
 import SocketController from './SocketController';
 import CachingController from './CachingController';
 import { useCatch, useAsyncTask } from './reactHelper';
@@ -14,15 +15,24 @@ import Loader from './common/components/Loader';
 import useFeatures from './common/util/useFeatures';
 import fetchOrThrow from './common/util/fetchOrThrow';
 
-const useStyles = makeStyles()(() => ({
-  page: {
-    flexGrow: 1,
-    overflow: 'auto',
+const useStyles = makeStyles()((theme) => ({
+  shell: {
+    display: 'flex',
+    height: '100%',
+    minHeight: 0,
+    [theme.breakpoints.down('md')]: {
+      flexDirection: 'column',
+    },
   },
-  menu: {
-    zIndex: 4,
-    '@media print': {
-      display: 'none',
+  page: {
+    position: 'relative',
+    flexGrow: 1,
+    minWidth: 0,
+    minHeight: 0,
+    overflow: 'auto',
+    // Makes fixed-position children lay out relative to the page, beside the rail.
+    [theme.breakpoints.up('md')]: {
+      transform: 'translateZ(0)',
     },
   },
 }));
@@ -79,14 +89,13 @@ const App = () => {
       <CachingController />
       <UpdateController />
       <MotionController />
-      <div className={classes.page}>
-        <Outlet />
-      </div>
-      {!desktop && !features.disableTabs && (
-        <div className={classes.menu}>
-          <BottomMenu />
+      <div className={classes.shell}>
+        {desktop && !features.disableTabs && <NavRail />}
+        <div className={classes.page}>
+          <Outlet />
         </div>
-      )}
+        {!desktop && !features.disableTabs && <BottomBar />}
+      </div>
     </>
   );
 };

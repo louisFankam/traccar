@@ -37,7 +37,7 @@ export const BrandMark = ({ size = 28, background, foreground }) => {
   );
 };
 
-const Brand = ({ href, onClick, markSize = 28, background, foreground, color }) => {
+const Brand = ({ href, onClick, markSize = 28, background, foreground, color, iconOnly }) => {
   const { classes } = useStyles();
   const Tag = href || onClick ? 'a' : 'span';
   return (
@@ -49,7 +49,7 @@ const Brand = ({ href, onClick, markSize = 28, background, foreground, color }) 
       aria-label="SoamTrack"
     >
       <BrandMark size={markSize} background={background} foreground={foreground} />
-      <span className={classes.word}>SoamTrack</span>
+      {!iconOnly && <span className={classes.word}>SoamTrack</span>}
     </Tag>
   );
 };

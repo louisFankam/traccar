@@ -1,91 +1,161 @@
 import { lazy, Suspense, useState, useCallback, useEffect } from 'react';
-import { Paper } from '@mui/material';
+import { Button } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useDispatch, useSelector } from 'react-redux';
-import DeviceList from './DeviceList';
-import BottomMenu from '../common/components/BottomMenu';
-import StatusCard from '../common/components/StatusCard';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { devicesActions } from '../store';
 import usePersistedState from '../common/util/usePersistedState';
+import { useTranslation } from '../common/components/LocalizationProvider';
 import EventsDrawer from './EventsDrawer';
 import useFilter from './useFilter';
-import MainToolbar from './MainToolbar';
-import { useAttributePreference } from '../common/util/preferences';
 import useFeatures from '../common/util/useFeatures';
+import FleetStats from '../dashboard/FleetStats';
+import FleetToolbar from '../dashboard/FleetToolbar';
+import VehicleList from '../dashboard/VehicleList';
+import VehicleCard from '../dashboard/VehicleCard';
 
 const MainMap = lazy(() => import('./MainMap'));
 
 const useStyles = makeStyles()((theme) => ({
   root: {
+    position: 'relative',
     height: '100%',
+    overflow: 'hidden',
   },
-  sidebar: {
-    pointerEvents: 'none',
+  map: {
+    position: 'absolute',
+    inset: 0,
+    [theme.breakpoints.down('md')]: {
+      '& .maplibregl-ctrl-top-left, & .maplibregl-ctrl-top-right': {
+        top: 120,
+      },
+    },
+  },
+  panel: {
+    position: 'absolute',
+    zIndex: 3,
     display: 'flex',
     flexDirection: 'column',
+    gap: theme.spacing(1.5),
+    pointerEvents: 'none',
+    '& > *': {
+      pointerEvents: 'auto',
+    },
     [theme.breakpoints.up('md')]: {
-      position: 'fixed',
-      left: 0,
-      top: 0,
-      height: `calc(100% - ${theme.spacing(3)})`,
-      width: theme.dimensions.drawerWidthDesktop,
-      margin: theme.spacing(1.5),
-      zIndex: 3,
+      top: theme.spacing(2),
+      bottom: theme.spacing(2),
+      left: theme.spacing(2),
+      width: theme.dimensions.fleetPanelWidth,
     },
     [theme.breakpoints.down('md')]: {
-      height: '100%',
+      top: theme.spacing(1.5),
+      left: theme.spacing(1.5),
+      right: theme.spacing(1.5),
+    },
+  },
+  floating: {
+    borderRadius: 20,
+    border: `1px solid ${theme.palette.divider}`,
+    backgroundColor: theme.palette.background.paper,
+    boxShadow: `0 12px 32px rgba(0, 0, 0, ${theme.palette.mode === 'dark' ? 0.4 : 0.08})`,
+  },
+  toolbar: {
+    padding: theme.spacing(1.5),
+  },
+  fleet: {
+    flex: 1,
+    minHeight: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden',
+  },
+  fleetToolbar: {
+    padding: theme.spacing(1.5),
+    borderBottom: `1px solid ${theme.palette.divider}`,
+  },
+  fleetList: {
+    flex: 1,
+    minHeight: 0,
+  },
+  stats: {
+    [theme.breakpoints.down('md')]: {
+      display: 'none',
+    },
+  },
+  card: {
+    position: 'absolute',
+    zIndex: 4,
+    [theme.breakpoints.up('md')]: {
+      left: `calc(${theme.dimensions.fleetPanelWidth} + ${theme.spacing(4)})`,
+      bottom: theme.spacing(2),
+      width: 400,
+      maxHeight: `calc(100% - ${theme.spacing(4)})`,
+      display: 'flex',
+    },
+    [theme.breakpoints.down('md')]: {
+      left: theme.spacing(1.5),
+      right: theme.spacing(1.5),
+      bottom: theme.spacing(1.5),
+      maxHeight: '62%',
+      display: 'flex',
+    },
+    '& > *': {
       width: '100%',
     },
   },
-  header: {
-    pointerEvents: 'auto',
-    zIndex: 6,
-    marginBottom: theme.spacing(1.5),
-    borderRadius: 16,
-    overflow: 'hidden',
-    border: `1px solid ${theme.palette.divider}`,
-    boxShadow:
-      theme.palette.mode === 'light'
-        ? '0 12px 32px rgba(12, 26, 20, 0.08)'
-        : '0 12px 32px rgba(0, 0, 0, 0.35)',
-  },
-  footer: {
-    pointerEvents: 'auto',
+  sheet: {
+    position: 'absolute',
     zIndex: 5,
-  },
-  middle: {
-    flex: 1,
-    display: 'grid',
-    minHeight: 0,
-  },
-  contentMap: {
-    pointerEvents: 'auto',
-    gridArea: '1 / 1',
-  },
-  contentList: {
-    pointerEvents: 'auto',
-    gridArea: '1 / 1',
-    zIndex: 4,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '68%',
     display: 'flex',
-    minHeight: 0,
-    borderRadius: 16,
-    overflow: 'hidden',
+    flexDirection: 'column',
+    borderRadius: '24px 24px 0 0',
     border: `1px solid ${theme.palette.divider}`,
+    borderBottom: 'none',
+    backgroundColor: theme.palette.background.paper,
+    boxShadow: '0 -12px 32px rgba(0, 0, 0, 0.12)',
+    transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+  },
+  sheetClosed: {
+    transform: 'translateY(100%)',
+    visibility: 'hidden',
+    transitionProperty: 'transform, visibility',
+  },
+  handle: {
+    width: 40,
+    height: 4,
+    margin: theme.spacing(1, 'auto', 0.5),
+    borderRadius: 2,
+    backgroundColor: theme.palette.divider,
+  },
+  opener: {
+    position: 'absolute',
+    zIndex: 4,
+    left: '50%',
+    bottom: theme.spacing(2),
+    transform: 'translateX(-50%)',
+    borderRadius: 999,
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
+    '&:hover': {
+      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
+    },
   },
 }));
 
 const MainPage = () => {
-  const { classes } = useStyles();
+  const { classes, cx } = useStyles();
   const dispatch = useDispatch();
   const theme = useTheme();
+  const t = useTranslation();
 
   const features = useFeatures();
 
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
-
-  const mapOnSelect = useAttributePreference('mapOnSelect', true);
 
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
   const positions = useSelector((state) => state.session.positions);
@@ -105,16 +175,17 @@ const MainPage = () => {
   const [filterSort, setFilterSort] = usePersistedState('filterSort', '');
   const [filterMap, setFilterMap] = usePersistedState('filterMap', false);
 
-  const [devicesOpen, setDevicesOpen] = useState(desktop);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [eventsOpen, setEventsOpen] = useState(false);
 
   const onEventsClick = useCallback(() => setEventsOpen(true), [setEventsOpen]);
 
+  // On a phone, picking a vehicle closes the list so the map and card are visible.
   useEffect(() => {
-    if (!desktop && mapOnSelect && selectedDeviceId) {
-      setDevicesOpen(false);
+    if (selectedDeviceId) {
+      setSheetOpen(false);
     }
-  }, [desktop, mapOnSelect, selectedDeviceId]);
+  }, [selectedDeviceId]);
 
   useFilter(
     keyword,
@@ -126,9 +197,22 @@ const MainPage = () => {
     setFilteredPositions,
   );
 
+  const toolbar = (
+    <FleetToolbar
+      keyword={keyword}
+      setKeyword={setKeyword}
+      filter={filter}
+      setFilter={setFilter}
+      filterSort={filterSort}
+      setFilterSort={setFilterSort}
+      filterMap={filterMap}
+      setFilterMap={setFilterMap}
+    />
+  );
+
   return (
     <div className={classes.root}>
-      {desktop && (
+      <div className={classes.map}>
         <Suspense fallback={null}>
           <MainMap
             filteredPositions={filteredPositions}
@@ -136,62 +220,66 @@ const MainPage = () => {
             onEventsClick={onEventsClick}
           />
         </Suspense>
-      )}
-      <div className={classes.sidebar}>
-        {!features.disableDeviceList && (
-          <Paper elevation={0} className={classes.header}>
-            <MainToolbar
-              filteredDevices={filteredDevices}
-              devicesOpen={devicesOpen}
-              setDevicesOpen={setDevicesOpen}
-              keyword={keyword}
-              setKeyword={setKeyword}
-              filter={filter}
-              setFilter={setFilter}
-              filterSort={filterSort}
-              setFilterSort={setFilterSort}
-              filterMap={filterMap}
-              setFilterMap={setFilterMap}
-            />
-          </Paper>
-        )}
-        <div className={classes.middle}>
-          {!desktop && (
-            <div className={classes.contentMap}>
-              <Suspense fallback={null}>
-                <MainMap
-                  filteredPositions={filteredPositions}
-                  selectedPosition={selectedPosition}
-                  onEventsClick={onEventsClick}
-                />
-              </Suspense>
+      </div>
+
+      {!features.disableDeviceList && (
+        <div className={classes.panel}>
+          <div className={classes.stats}>
+            <FleetStats filter={filter} setFilter={setFilter} />
+          </div>
+          {desktop ? (
+            <div className={cx(classes.floating, classes.fleet)}>
+              <div className={classes.fleetToolbar}>{toolbar}</div>
+              <div className={classes.fleetList}>
+                <VehicleList devices={filteredDevices} />
+              </div>
             </div>
-          )}
-          {!features.disableDeviceList && (
-            <Paper
-              elevation={0}
-              className={classes.contentList}
-              style={devicesOpen ? {} : { visibility: 'hidden' }}
-            >
-              <DeviceList devices={filteredDevices} />
-            </Paper>
+          ) : (
+            <div className={cx(classes.floating, classes.toolbar)}>{toolbar}</div>
           )}
         </div>
-        {desktop && !features.disableTabs && (
-          <div className={classes.footer}>
-            <BottomMenu />
-          </div>
-        )}
-      </div>
-      <EventsDrawer open={eventsOpen} onClose={() => setEventsOpen(false)} />
-      {selectedDeviceId && !features.disableStatusCard && (
-        <StatusCard
-          deviceId={selectedDeviceId}
-          position={selectedPosition}
-          onClose={() => dispatch(devicesActions.selectId(null))}
-          desktopPadding={features.disableDeviceList ? 0 : theme.dimensions.drawerWidthDesktop}
-        />
       )}
+
+      {!desktop && !features.disableDeviceList && (
+        <>
+          {!selectedDeviceId && !sheetOpen && (
+            <Button
+              className={classes.opener}
+              variant="contained"
+              startIcon={<ExpandLessIcon />}
+              onClick={() => setSheetOpen(true)}
+            >
+              {`${t('deviceTitle')} · ${filteredDevices.length}`}
+            </Button>
+          )}
+          <div className={cx(classes.sheet, !sheetOpen && classes.sheetClosed)}>
+            <button
+              type="button"
+              className={classes.handle}
+              style={{ border: 'none', cursor: 'pointer' }}
+              onClick={() => setSheetOpen(false)}
+              aria-label="close"
+            />
+            <div style={{ padding: '0 12px 8px' }}>
+              <FleetStats filter={filter} setFilter={setFilter} />
+            </div>
+            <div className={classes.fleetList}>
+              <VehicleList devices={filteredDevices} />
+            </div>
+          </div>
+        </>
+      )}
+
+      {selectedDeviceId && !features.disableStatusCard && (
+        <div className={classes.card}>
+          <VehicleCard
+            deviceId={selectedDeviceId}
+            position={selectedPosition}
+            onClose={() => dispatch(devicesActions.selectId(null))}
+          />
+        </div>
+      )}
+      <EventsDrawer open={eventsOpen} onClose={() => setEventsOpen(false)} />
     </div>
   );
 };

@@ -1,5 +1,3 @@
-import { grey } from '@mui/material/colors';
-import { createTheme } from '@mui/material';
 import { loadImage, prepareIcon } from './mapUtil';
 
 import directionSvg from '../../resources/images/direction.svg';
@@ -112,11 +110,13 @@ export const eventIconKey = (type) => (eventIcons.hasOwnProperty(type) ? type : 
 
 export const mapImages = {};
 
-const theme = createTheme({
-  palette: {
-    neutral: { main: grey[500] },
-  },
-});
+// Marker colours follow the SoamTrack palette.
+const colors = {
+  info: '#2563B8',
+  success: '#15803D',
+  error: '#C2362E',
+  neutral: '#8B8E95',
+};
 
 export default async () => {
   const background = await loadImage(backgroundSvg);
@@ -128,7 +128,7 @@ export default async () => {
       ['info', 'success', 'error', 'neutral'].forEach((color) => {
         results.push(
           loadImage(mapIcons[key]).then((icon) => {
-            mapImages[`${key}-${color}`] = prepareIcon(background, icon, theme.palette[color].main);
+            mapImages[`${key}-${color}`] = prepareIcon(background, icon, colors[color]);
           }),
         );
       });
@@ -138,7 +138,7 @@ export default async () => {
   await Promise.all(
     Object.keys(eventIcons).map((key) =>
       loadImage(eventIcons[key]).then((icon) => {
-        mapImages[key] = prepareIcon(background, icon, theme.palette.neutral.main);
+        mapImages[key] = prepareIcon(background, icon, colors.neutral);
       }),
     ),
   );
